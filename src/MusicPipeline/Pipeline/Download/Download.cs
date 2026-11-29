@@ -288,6 +288,19 @@ class Downloader
 		);
 		*/
 
+		/*
+		using var process = new Process { StartInfo = startInfo };
+
+		process.OutputDataReceived += (sender, e) => { if (e.Data != null) Console.WriteLine(e.Data); };
+		process.ErrorDataReceived += (sender, e) => { if (e.Data != null) Console.Error.WriteLine(e.Data); };
+
+		process.Start();
+		process.BeginOutputReadLine();
+		process.BeginErrorReadLine();
+		await process.WaitForExitAsync();
+		*/
+		// Should consider the use of higher order functions here
+
 		// Should probably move this whole run with shell thing into the execute helpers
 		string YTDLPArgs = $"{shellCommandFlag}c \"{YTDLPPath} {downloadArguments} 2>&1\"";
 		await log.Out($"YTDLPArgs = {YTDLPArgs}", DefaultColours.Debug);

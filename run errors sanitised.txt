@@ -18,6 +18,79 @@ If the first number is smaller than the second then at least log
 
 
 
+[download] Downloading item 1 of 13
+[debug] [youtube] Found YouTube account cookies
+[debug] [youtube] [pot] PO Token Providers: none
+[debug] [youtube] [pot] PO Token Cache Providers: memory
+[debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
+[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno, node (unavailable), quickjs (unavailable)
+[youtube] Extracting URL: https://music.youtube.com/watch?v=Rk59L7yVjmo
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading webpage
+[debug] [youtube] Detected YouTube Premium subscription
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web creator client config
+[debug] [youtube] Forcing "tv" player JS variant for player b485e332
+        original url = /s/player/b485e332/player_es6.vflset/en_US/base.js
+[debug] [youtube] Rk59L7yVjmo: Detected experiment to bind GVS PO Token to video ID for web_creator client
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading player b485e332-tv
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web creator player API JSON
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading tv samsung player API JSON
+[debug] [youtube] Rk59L7yVjmo: Detected experiment to bind GVS PO Token to video ID for web client
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web player API JSON
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web music client config
+[debug] [youtube] Rk59L7yVjmo: Detected experiment to bind GVS PO Token to video ID for web_music client
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web music player API JSON
+[youtube] [jsc:deno] Solving JS challenges using deno
+[debug] [youtube] [jsc:deno] Using challenge solver lib script v0.8.0 (source: python package, variant: minified)
+[debug] [youtube] [jsc:deno] Using challenge solver core script v0.8.0 (source: python package, variant: minified)
+[debug] [youtube] [jsc:deno] Running deno: deno run --ext=js --no-code-cache --no-prompt --no-remote --no-lock --node-modules-dir=none --no-config --no-npm --cached-only --unsafely-ignore-certificate-errors -
+[debug] Saving youtube-sigfuncs.b485e332-tv-105 to cache
+[debug] Saving youtube-sigfuncs.b485e332-tv-101 to cache
+[debug] Sort order given by extractor: quality, res, fps, hdr:12, source, vcodec, channels, acodec, lang, proto
+[debug] Formats sorted by: hasvid, ie_pref, quality, res, fps, hdr:12(7), source, vcodec, channels, acodec, lang, proto, size, br, asr, vext, aext, hasaud, id
+[FixYTMusicThumb] [FixYTMusicThumb] Rewrote thumbnail to 5000x5000 master: https://yt3.googleusercontent.com/Zakrz-ymir-p6LloQgMcJB1YKaVi-k-ysDjnokzfFfJD-gFf3lD77gTlb8kJXa2_MGq57lVQFdfDI4o=s5000-rj
+[debug] Searching for '(?P<artist>.+)' in '%(uploader)s'
+[MetadataParser] Parsed artist from '%(uploader)s': 'Ed Sheeran'
+[info] Rk59L7yVjmo: Downloading 1 format(s): 774
+WARNING: --paths is ignored since an absolute path is given in output template
+[info] There are no subtitles for the requested languages
+[info] Downloading video thumbnail ytmusic_s5000 ...
+[info] Writing video thumbnail ytmusic_s5000 to: /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.jpg
+[ThumbnailsConvertor] Not converting thumbnail "/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.jpg"; already is in target format jpg
+Deleting existing file /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a
+[debug] Invoking http downloader on "https://rr8---sn-tv04pcgx-h5oz.googlevideo.com/videoplayback?expire=1795990991&ei=b1EMa8b9D5GzhcIP28K0IA&ip=2a0e%3A1d47%3Ad200%3A2d00%3A55a9%3Ac6e2%3Ae793%3A2c3f&id=o-AKFsk_VdLlSVTXdyejP6AdjoYEOSQF2rxRjlmqt4k75t&itag=774&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&cps=317&met=1795969391%2C&mh=VP&mm=31%2C29&mn=sn-tv04pcgx-h5oz%2Csn-ajaig5-5a&ms=au%2Crdu&mv=m&mvi=8&pl=34&rms=au%2Cau&ctier=A&pfa=5&pcm2=no&gcr=gb&initcwndbps=4501375&hightc=yes&siu=1&bui=AZFAFb9bG00vLOLT7TX4lK6Zuv7fcoxgXsCsoQE2FccF9kZ6Z2wW12SSgcLjvp7NbZ7VrZRf8g&vprv=1&svpuc=1&mime=audio%2Fwebm&ns=XAGaKhCXtLbyGnOzA5tlj7ca&rqh=1&gir=yes&clen=7826285&dur=243.581&lmt=1761758196279317&mt=1795968860&fvip=3&epbp=1&keepalive=yes&lmw=1&fexp=51565115%2C52338435&c=TVHTML5&sefc=1&txp=4432534&n=pALPfeiHrZ5frA&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cctier%2Cpfa%2Cpcm2%2Cgcr%2Chightc%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cdur%2Clmt&lsparams=cps%2Cmet%2Cmh%2Cmm%2Cmn%2Cms%2Cmv%2Cmvi%2Cpl%2Crms%2Cinitcwndbps&lsig=APaTxxMwRQIgNtXD1olNV-ix5xNz8xkkPG4bJaAUSyo1o5-j193XWcMCIQCKPemc1Mo7a1AREUvU14ZhJ6CWkcSFGxD9M3giglFjQQ%3D%3D&sig=AE0s2JYwRAIgahyxzJy-K6SN9G4HCr2FHV9hfEYp80BJ3CJHaU3i5vECIA8fUFUKJQ9-Q-tRD1WBufWsz5EM3yBBeAxOoS_A8sJT"
+[download] Sleeping 11.45 seconds ...
+[download] Destination: /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.webm
+[download]   0.0% of    7.46MiB at  Unknown B/s ETA Unknown
+[download]   0.0% of    7.46MiB at    2.68MiB/s ETA 00:02
+[download]   0.1% of    7.46MiB at    4.85MiB/s ETA 00:01
+[download]   0.2% of    7.46MiB at    8.74MiB/s ETA 00:00
+[download]   0.4% of    7.46MiB at   15.17MiB/s ETA 00:00
+[download]   0.8% of    7.46MiB at    5.43MiB/s ETA 00:01
+[download]   1.7% of    7.46MiB at    6.39MiB/s ETA 00:01
+[download]   3.3% of    7.46MiB at    7.46MiB/s ETA 00:00
+[download]   6.7% of    7.46MiB at   10.55MiB/s ETA 00:00
+[download]  13.4% of    7.46MiB at   15.49MiB/s ETA 00:00
+[download]  26.8% of    7.46MiB at   15.40MiB/s ETA 00:00
+[download]  53.6% of    7.46MiB at   20.68MiB/s ETA 00:00
+[download] 100.0% of    7.46MiB at   24.83MiB/s ETA 00:00
+[download] 100% of    7.46MiB in 00:00:00 at 12.25MiB/s
+[debug] ffmpeg command line: /usr/local/bin//ffprobe -show_streams 'file:/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.webm'
+[ExtractAudio] Destination: /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a
+[debug] ffmpeg command line: /usr/local/bin//ffmpeg -y -loglevel repeat+info -i 'file:/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.webm' -vn -acodec aac -q:a 4.0 -movflags +faststart 'file:/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a'
+Deleting original file /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.webm (pass -k to keep)
+[Metadata] Adding metadata to "/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a"
+
+
+
+
 This is the example song.
         [download] Downloading item 1 of 13 | Record song number in playlist
         @"\[download\] Downloading item (\d+) of (\d+)"
@@ -58,6 +131,91 @@ This is the example song.
         "genre=Music" -metadata | Record this in extra as the recorded genre
 
         "album=Play" | Should be able to get this from the path, if the path is playlist then check this. Save it in extra as Recorded Album
+
+
+        [debug] ffmpeg command line: /usr/local/bin//ffmpeg -y -loglevel repeat+info -i 'file:/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a' -map 0 -dn -ignore_unknown -vn -acodec copy -write_id3v1 1 -metadata title=Heaven -metadata date=20250911 -metadata 'description=Provided to YouTube by Gingerbread Man Records / Atlantic Records UK
+
+        Heaven · Ed Sheeran
+
+        Play
+
+        ℗ A Gingerbread Man Records and Atlantic Records UK release, under exclusive licence to Warner Music UK Limited, ℗ 2025 Ed Sheeran Limited
+
+        Engineer: Akash Musherejee
+        Assistant Mixer: Bryce Bordone
+        Acoustic Guitar: Ed Sheeran
+        Producer: Ed Sheeran
+        Vocals: Ed Sheeran
+        Ghatam: Ganesh Murali
+        Tambourine: Ganesh Murali
+        Engineer: Graham Archer
+        Unknown: Graham Archer
+        Producer: ILYA
+        Unknown: ILYA
+        Engineer: Ilya Salmanzadeh
+        Keyboards, Programmer: Ilya Salmanzadeh
+        Backing Vocals: Ilya Salmanzadeh
+        Castanets, Shaker, Tabla, Tambourine: Jayesh Kathak
+        Engineer: Jeremy Lertola
+        Acoustic Guitar: Johnny McDaid
+        Electric Guitar: Johnny McDaid
+        Producer: Johnny McDaid
+        Backing Vocals: Jonita Gandhi
+        Sitar: Megha Rawoot
+        Bansuri Flute: Rohan Sonwani
+        Producer: Savan Kotecha
+        Mixer: Serban Ghenea
+        Masterer: Stuart Hawkes
+        Assistant Engineer: Will Reynolds
+        Composer: Ed Sheeran
+        Composer: Ilya Salmanzadeh
+        Composer: Johnny McDaid
+        Composer: Savan Kotecha
+
+        Auto-generated by YouTube.' -metadata 'synopsis=Provided to YouTube by Gingerbread Man Records / Atlantic Records UK
+
+        Heaven · Ed Sheeran
+
+        Play
+
+        ℗ A Gingerbread Man Records and Atlantic Records UK release, under exclusive licence to Warner Music UK Limited, ℗ 2025 Ed Sheeran Limited
+
+        Engineer: Akash Musherejee
+        Assistant Mixer: Bryce Bordone
+        Acoustic Guitar: Ed Sheeran
+        Producer: Ed Sheeran
+        Vocals: Ed Sheeran
+        Ghatam: Ganesh Murali
+        Tambourine: Ganesh Murali
+        Engineer: Graham Archer
+        Unknown: Graham Archer
+        Producer: ILYA
+        Unknown: ILYA
+        Engineer: Ilya Salmanzadeh
+        Keyboards, Programmer: Ilya Salmanzadeh
+        Backing Vocals: Ilya Salmanzadeh
+        Castanets, Shaker, Tabla, Tambourine: Jayesh Kathak
+        Engineer: Jeremy Lertola
+        Acoustic Guitar: Johnny McDaid
+        Electric Guitar: Johnny McDaid
+        Producer: Johnny McDaid
+        Backing Vocals: Jonita Gandhi
+        Sitar: Megha Rawoot
+        Bansuri Flute: Rohan Sonwani
+        Producer: Savan Kotecha
+        Mixer: Serban Ghenea
+        Masterer: Stuart Hawkes
+        Assistant Engineer: Will Reynolds
+        Composer: Ed Sheeran
+        Composer: Ilya Salmanzadeh
+        Composer: Johnny McDaid
+        Composer: Savan Kotecha
+
+        Auto-generated by YouTube.' -metadata 'purl=https://www.youtube.com/watch?v=Rk59L7yVjmo' -metadata 'comment=https://www.youtube.com/watch?v=Rk59L7yVjmo' -metadata 'artist=Ed Sheeran' -metadata genre=Music -metadata album=Play -movflags +faststart 'file:/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.temp.m4a'
+
+        This whole thing is one "line" of output
+        they've dumped the entire metadata in there
+        might need more than just a regex for this
 
         -movflags +faststart "file:C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.temp.m4a" | I think this is superfluous but I'm not sure
  
