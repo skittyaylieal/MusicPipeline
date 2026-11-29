@@ -433,9 +433,16 @@ class Downloader
 		
 		// Playlist url now working!
 
+		// Wait I'm an idiot we already had the playlist url from the playlists list
+		// Bruh
+
 		// Get all the songs
 		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath);
 		Dictionary<int, SongIdentifier> allSongs = data.songs;
+		foreach ((int id, var song) in allSongs) {
+			// Handle metadata adjustments etc
+			song.Playlist = playlistURL;
+		}
 		int totalSongs = data.total; // Some things may want to check that the total is the same as the number of 
 		// Ignore errors
 			// Use a helper to get the list of every individual song

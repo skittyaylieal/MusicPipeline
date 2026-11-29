@@ -53,11 +53,17 @@ public class IdentifierHelper
 	*/
 
 
+	// This needs rethinking for some way to match it in different situations
+
 	private static readonly List<string> Expressions =
 	[
-		""
+		@"\[download\] Downloading item (\d+) of (\d+)", // Song number in playlist
+		@"\[youtube\] Extracting URL\: (http(?:s\:|\:)\/\/(?:music\.youtube|www\.youtube|youtube)\.co.*?\/watch(?:\/|\?v\=)[a-zA-Z0-9_\-]+)", // Find song url
+		@"\[MetadataParser\] Parsed artist from '.?'\: '(.)'", // Artist
+		//@"\[info\] .*?: Downloading (\d) format\(s\)\: (\d*)", // Could be needed idk
+		@"\[info\] Downloading video thumbnail (?:(\d*)|(ytmusic_s5000)) \.\.\.", // Shows that it was either a youtube or high res thumbnail
 		// TODO: Handle expressions
-
+		// All the more interesting metadata needs more thought put into extracting it.
 	];
 	public static SongIdentifier GetIdentifierFromYTDLPOutput(List<string> output)
 	{
