@@ -46,6 +46,7 @@ public class YTDLPHelpers
 
 	public static async Task<(int total, Dictionary<int, SongIdentifier> songs)> GetAllSongsFromRunLogFile(MyPath path)
 	{
+		Dictionary<int, SongIdentifier> res = new();
 		//l.UserName = "YTDLPHelper";
 		int total = 0;
 		// Get all text in file
@@ -219,8 +220,11 @@ public class YTDLPHelpers
 		// So we now have a dictionary of all the text for each song
 		// Now we need to make a songIdentifier from that
 		// I shall make another helper method!
+		foreach (KeyValuePair<int, List<string>> song in songs) {
+			res.Add(song.Key, new SongIdentifier(song.Value, "YTDLP"));
+		}
 
-		return new();
+		return (total, res);
 	}
 
 	public static (int, int) GetFirstTwoNumbersInPattern(string val, string songDeclarePattern)
