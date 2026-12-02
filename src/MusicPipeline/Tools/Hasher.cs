@@ -4,9 +4,10 @@ namespace MusicPipeline.Tools.Hasher;
 
 public static class Hasher
 {
-	public static UInt64 GetHashForSong(string Title, string Artist, string Album = "NONE")
+	public static UInt64 GetHashForSong(string Title, List<string> Artists, string Album = "NONE")
 	{
-		string str = $"{Title}-{Artist}-{Album}";
+		Artists.Sort(); // Sort it by objective Unicode alphabetical
+		string str = $"{Title}-{Artists}-{Album}";
 		var strBytes = Encoding.UTF8.GetBytes(str);
 		return BitConverter.ToUInt64(XxHash64.Hash(strBytes));
 	}

@@ -5,9 +5,9 @@ namespace MusicPipeline.Songs;
 public class SongIdentifier
 {
 	public required string Title {get; set;} = "";
-	public required string Artist {get; set;} = "";
+	public required List<string> Artists {get; set;} = new ();
 	public required string Album {get; set;} = "";
-	public required List<MyPath> Paths {get; set;} = new ([new ("")]);
+	public required List<MyPath> Paths {get; set;} = new ([new()]);
 	public UInt64 PermenantID {get; set;} = 0;
 	public string URL {get; set;} = "";
 	public required string Type {get; set;} = "";
@@ -22,16 +22,16 @@ public class SongIdentifier
 	public DateTime LoreDate {get; set;} = new DateTime();
 
 	[SetsRequiredMembers]
-	public SongIdentifier(string title, string artist,
+	public SongIdentifier(string title, List<string> artists,
 	string album, List<MyPath> paths, UInt64? id, string url, string type, double sizeMB,
 	List<double> sizesCompressed,string playlist, bool instrumental, bool lyrics,
 	bool syncedLyrics, MyPath? lyricsPath, bool lore, DateTime loreDate = new DateTime())
 	{
 		Title = title;
-		Artist = artist;
+		Artists = artists;
 		Album = album;
 		Paths = paths;
-		PermenantID = id ?? Hasher.GetHashForSong(title, artist, album);
+		PermenantID = id ?? Hasher.GetHashForSong(title, artists, album);
 		URL = url;
 		Type = type;
 		SizeMB = sizeMB;
@@ -62,7 +62,7 @@ public class SongIdentifier
 	public SongIdentifier(bool Error)
 	{
 		Title = "ERROR";
-		Artist = "ERROR";
+		Artists = ["ERROR"];
 		Album = "ERROR";
 		Paths = [new("ERROR")];
 		PermenantID = 0;
@@ -93,7 +93,7 @@ public class SongIdentifier
 			// TODO: Add more cases with each step
 		}
 		Title = id.Title;
-		Artist = id.Artist;
+		Artists = id.Artists;
 		Album = id.Album;
 		Paths = id.Paths;
 		//PermenantID = id ?? Hasher.GetHashForSong(id.Title, id.Artist, id.Album);

@@ -360,17 +360,17 @@ class Downloader
 
 				string? currentLine;
 				List<string> lines = [""];
-				while (!((currentLine = (await YTDLPProcess.StandardOutput.ReadLineAsync())) == null)) {
-					if (currentLine != null) {
+				DataReceivedEventHandler outputHandler = async (sender, e) => {
+					if (!(e.Data is null)) {
+						currentLine = e.Data;
 						int? errorCode = colourCode;
 						if (currentLine.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
 						else if (currentLine.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
 						await log.Out(currentLine, errorCode);
 						lines.Add(currentLine);
-						// May be worth manually appending the current line
-						// Will do that if I ever run into issues with the program crashing and only having the log output
-					}
-				}
+					}};
+				YTDLPProcess.OutputDataReceived += outputHandler;
+				YTDLPProcess.ErrorDataReceived += outputHandler;
 				MyPath errorFile = new($"[$ConfigDir]/run_errors_playlist{index+1}.txt");
 				await File.AppendAllTextAsync(errorFile.p, String.Join("\n", lines));
 				
