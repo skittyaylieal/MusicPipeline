@@ -412,6 +412,7 @@ class Downloader
 
 	public async Task<List<SongIdentifier>> GetAffectedSongInfoInThread(int index)
 	{
+		Func<string, Task> debug = (message) => l.Out(message, DefaultColours.Debug);
 		l.UserName = "Downloader";
 		await l.Out("TODO: URGENT: MAKE GetAffectedSongInfo", DefaultColours.Error, true);
 		//return new List<SongIdentifier>(new SongIdentifier("Never Gonna Give You Up", "Rick Astley", "Whenever You Need Somebody", new List<FileInfo>([new FileInfo($@"{backupDir}\Rick Astley\Whenever You Need Somebody\Never Gonna Give You Up.m4a")]), null, "m4a", 8.63, new List<double>([6.32, 5.19]), false, true, true, new FileInfo($@"{backupDir}\Rick Astley\Whenever You Need Somebody\Never Gonna Give You Up.lrc"), false));
@@ -437,8 +438,11 @@ class Downloader
 		// Bruh
 
 		// Get all the songs
+		await debug("Getting all songs");
 		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath);
+		await debug("Got data");
 		Dictionary<int, SongIdentifier> allSongs = data.songs;
+		await debug("Going through songs");
 		foreach ((int id, var song) in allSongs) {
 			// Handle metadata adjustments etc
 			song.Playlist = playlistURL;
