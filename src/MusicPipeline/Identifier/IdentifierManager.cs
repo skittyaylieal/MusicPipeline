@@ -13,10 +13,57 @@ public class IdentifierFile
 
 public class IdentifierHelper
 {
+
+	/*
+	[download] Downloading item 1 of 13 | Record song number in playlist
+
+	[youtube] Extracting URL: https://music.youtube.com/watch?v=Rk59L7yVjmo | Record its link
+
+	[MetadataParser] Parsed artist from '%(uploader)s': 'Ed Sheeran' | Record this artist
+
+	[info] Rk59L7yVjmo: Downloading 1 format(s): 251 | Maybe record this for extra info
+
+	[info] There are no subtitles for the requested languages | Record that no official subtitle track (I believe this means none at all, since we don't by default specify any languages)
+
+	[info] Downloading video thumbnail 46 ... | Again, maybe record for extra info
+
+	[info] Writing video thumbnail 46 to: C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.webp | Record in extra info as temporary thumbnail file
+
+
+	Deleting existing file C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.m4a | Record that it overwrote it?
+
+	[download] Destination: C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.webm | Record temporary video file
+
+	All the download info is probably reduntant
+
+	[ExtractAudio] Destination: C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.m4a | Record this, this is the file
+
+	Now for the metadata. All this stuff is from the description of the video. So it can probably be ignored, as we will be automatically adding any metadata comments from the file
+
+	"purl=https://www.youtube.com/watch?v=Rk59L7yVjmo" -metadata | Permenant url. If stuff like this isn't recorded in the file, record it here
+
+	"artist=Ed Sheeran" -metadata | This was recorded earlier
+
+	"genre=Music" -metadata | Record this in extra as the recorded genre
+
+	"album=Play" | Should be able to get this from the path, if the path is playlist then check this. Save it in extra as Recorded Album
+
+	-movflags +faststart "file:C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.temp.m4a" | I think this is superfluous but I'm not sure
+
+	*/
+
+
+	// This needs rethinking for some way to match it in different situations
+
 	private static readonly List<string> Expressions =
 	[
+		@"\[download\] Downloading item (\d+) of (\d+)", // Song number in playlist
+		@"\[youtube\] Extracting URL\: (http(?:s\:|\:)\/\/(?:music\.youtube|www\.youtube|youtube)\.co.*?\/watch(?:\/|\?v\=)[a-zA-Z0-9_\-]+)", // Find song url
+		@"\[MetadataParser\] Parsed artist from '.?'\: '(.)'", // Artist
+		//@"\[info\] .*?: Downloading (\d) format\(s\)\: (\d*)", // Could be needed idk
+		@"\[info\] Downloading video thumbnail (?:(\d*)|(ytmusic_s5000)) \.\.\.", // Shows that it was either a youtube or high res thumbnail
 		// TODO: Handle expressions
-
+		// All the more interesting metadata needs more thought put into extracting it.
 	];
 	public static SongIdentifier GetIdentifierFromYTDLPOutput(List<string> output)
 	{

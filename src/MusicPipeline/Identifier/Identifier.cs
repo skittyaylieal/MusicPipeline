@@ -4,25 +4,27 @@ namespace MusicPipeline.Songs;
 
 public class SongIdentifier
 {
-	public required string Title {get; set;} = "Null";
-	public required string Artist {get; set;} = "Null";
-	public required string Album {get; set;} = "Null";
-	public required List<MyPath> Paths {get; set;} = new ([new ("Null")]);
+	public required string Title {get; set;} = "";
+	public required string Artist {get; set;} = "";
+	public required string Album {get; set;} = "";
+	public required List<MyPath> Paths {get; set;} = new ([new ("")]);
 	public UInt64 PermenantID {get; set;} = 0;
-	public required string Type {get; set;} = "Null";
+	public string URL {get; set;} = "";
+	public required string Type {get; set;} = "";
 	public double SizeMB {get; set;} = 0.0;
 	public List<double> SizesCompressed {get; set;} = new([0.0]);
+	public string Playlist {get; set;} = "";
 	public bool Instrumental {get; set;} = false;
 	public bool Lyrics {get; set;} = false;
 	public bool SyncedLyrics {get; set;} = false;
-	public MyPath? LyricsPath {get; set;} = new("Null");
+	public MyPath? LyricsPath {get; set;} = new("");
 	public bool Lore {get; set;} = false;
 	public DateTime LoreDate {get; set;} = new DateTime();
 
 	[SetsRequiredMembers]
 	public SongIdentifier(string title, string artist,
-	string album, List<MyPath> paths, UInt64? id, string type, double sizeMB,
-	List<double> sizesCompressed, bool instrumental, bool lyrics,
+	string album, List<MyPath> paths, UInt64? id, string url, string type, double sizeMB,
+	List<double> sizesCompressed,string playlist, bool instrumental, bool lyrics,
 	bool syncedLyrics, MyPath? lyricsPath, bool lore, DateTime loreDate = new DateTime())
 	{
 		Title = title;
@@ -30,9 +32,11 @@ public class SongIdentifier
 		Album = album;
 		Paths = paths;
 		PermenantID = id ?? Hasher.GetHashForSong(title, artist, album);
+		URL = url;
 		Type = type;
 		SizeMB = sizeMB;
 		SizesCompressed = sizesCompressed;
+		Playlist = playlist;
 		Instrumental = instrumental;
 		Lyrics = lyrics;
 		if (lyrics && lyricsPath != null) {
@@ -62,9 +66,11 @@ public class SongIdentifier
 		Album = "ERROR";
 		Paths = [new("ERROR")];
 		PermenantID = 0;
+		URL = "ERROR";
 		Type = "ERROR";
 		SizeMB = 0.0;
 		SizesCompressed = [0.0];
+		Playlist = "ERROR";
 		Instrumental = true;
 		Lyrics = true;
 		SyncedLyrics = true;
@@ -93,9 +99,11 @@ public class SongIdentifier
 		//PermenantID = id ?? Hasher.GetHashForSong(id.Title, id.Artist, id.Album);
 		// Can't get an id from the ytdlp output, if the given output can somehow get an id, the helper function should handle all that
 		PermenantID = id.PermenantID;
+		URL = id.URL;
 		Type = id.Type;
 		SizeMB = id.SizeMB;
 		SizesCompressed = id.SizesCompressed;
+		Playlist = id.Playlist;
 		Instrumental = id.Instrumental;
 		Lyrics = id.Lyrics;
 		if (id.Lyrics && id.LyricsPath != null) {

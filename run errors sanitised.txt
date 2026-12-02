@@ -17,21 +17,81 @@ Keep track of the name of each playlist ig
 If the first number is smaller than the second then at least log
 
 
-This is the example song. 
+
+[download] Downloading item 1 of 13
+[youtube] Extracting URL: https://music.youtube.com/watch?v=Rk59L7yVjmo
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading webpage
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web creator client config
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading player b485e332-tv
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web creator player API JSON
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading tv samsung player API JSON
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web player API JSON
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web music client config
+[youtube] Sleeping 3.0 seconds ...
+[youtube] Rk59L7yVjmo: Downloading web music player API JSON
+[youtube] [jsc:deno] Solving JS challenges using deno
+[FixYTMusicThumb] [FixYTMusicThumb] Rewrote thumbnail to 5000x5000 master: https://yt3.googleusercontent.com/Zakrz-ymir-p6LloQgMcJB1YKaVi-k-ysDjnokzfFfJD-gFf3lD77gTlb8kJXa2_MGq57lVQFdfDI4o=s5000-rj
+[MetadataParser] Parsed artist from '%(uploader)s': 'Ed Sheeran'
+[info] Rk59L7yVjmo: Downloading 1 format(s): 774
+WARNING: --paths is ignored since an absolute path is given in output template
+[info] There are no subtitles for the requested languages
+[info] Downloading video thumbnail ytmusic_s5000 ...
+[info] Writing video thumbnail ytmusic_s5000 to: /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.jpg
+[ThumbnailsConvertor] Not converting thumbnail "/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.jpg"; already is in target format jpg
+Deleting existing file /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a
+[download] Sleeping 11.45 seconds ...
+[download] Destination: /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.webm
+[download]   0.0% of    7.46MiB at  Unknown B/s ETA Unknown
+[download]   0.0% of    7.46MiB at    2.68MiB/s ETA 00:02
+[download]   0.1% of    7.46MiB at    4.85MiB/s ETA 00:01
+[download]   0.2% of    7.46MiB at    8.74MiB/s ETA 00:00
+[download]   0.4% of    7.46MiB at   15.17MiB/s ETA 00:00
+[download]   0.8% of    7.46MiB at    5.43MiB/s ETA 00:01
+[download]   1.7% of    7.46MiB at    6.39MiB/s ETA 00:01
+[download]   3.3% of    7.46MiB at    7.46MiB/s ETA 00:00
+[download]   6.7% of    7.46MiB at   10.55MiB/s ETA 00:00
+[download]  13.4% of    7.46MiB at   15.49MiB/s ETA 00:00
+[download]  26.8% of    7.46MiB at   15.40MiB/s ETA 00:00
+[download]  53.6% of    7.46MiB at   20.68MiB/s ETA 00:00
+[download] 100.0% of    7.46MiB at   24.83MiB/s ETA 00:00
+[download] 100% of    7.46MiB in 00:00:00 at 12.25MiB/s
+[ExtractAudio] Destination: /Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a
+[Metadata] Adding metadata to "/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a"
+
+
+
+
+This is the example song.
         [download] Downloading item 1 of 13 | Record song number in playlist
+        @"\[download\] Downloading item (\d+) of (\d+)"
 
         [youtube] Extracting URL: https://music.youtube.com/watch?v=Rk59L7yVjmo | Record its link
+        @"\[youtube\] Extracting URL\: (http(?:s\:|\:)\/\/(?:music\.youtube|www\.youtube|youtube)\.co.*?\/watch(?:\/|\?v\=)[a-zA-Z0-9_\-]+)"
+
+        [FixYTMusicThumb] [FixYTMusicThumb] Rewrote thumbnail to 5000x5000 master: https://yt3.googleusercontent.com/Zakrz-ymir-p6LloQgMcJB1YKaVi-k-ysDjnokzfFfJD-gFf3lD77gTlb8kJXa2_MGq57lVQFdfDI4o=s5000-rj | New stuff from the thumbnail parser, nothing really important
+
 
         [MetadataParser] Parsed artist from '%(uploader)s': 'Ed Sheeran' | Record this artist
+        @"\[MetadataParser\] Parsed artist from '.?'\: '(.)'"
+
 
         [info] Rk59L7yVjmo: Downloading 1 format(s): 251 | Maybe record this for extra info
+        @"\[info\] .*?: Downloading (\d) format\(s\)\: (\d*)"
 
         [info] There are no subtitles for the requested languages | Record that no official subtitle track (I believe this means none at all, since we don't by default specify any languages)
 
-        [info] Downloading video thumbnail 46 ... | Again, maybe record for extra info
+        [info] Downloading video thumbnail ytmusic_s5000 ... | This line tells us that the video thumbnail was got with the fixthumbnail extension, if its just a number then it was a youtube thumbnail
+        @"\[info\] Downloading video thumbnail (?:(\d*)|(ytmusic_s5000)) \.\.\."        
 
         [info] Writing video thumbnail 46 to: C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.webp | Record in extra info as temporary thumbnail file
-
+        @"[info] Writing video thumbnail .? to: (.)"
 
         Deleting existing file C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.m4a | Record that it overwrote it?
 
@@ -43,15 +103,101 @@ This is the example song.
 
         Now for the metadata. All this stuff is from the description of the video. So it can probably be ignored, as we will be automatically adding any metadata comments from the file
 
+        [debug] ffmpeg command line: /usr/local/bin//ffmpeg -y -loglevel repeat+info -i 'file:/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.m4a' -map 0 -dn -ignore_unknown -vn -acodec copy -write_id3v1 1 -metadata title=Heaven -metadata date=20250911 -metadata 'description=Provided to YouTube by Gingerbread Man Records / Atlantic Records UK
+
+        Heaven · Ed Sheeran
+
+        Play
+
+        ℗ A Gingerbread Man Records and Atlantic Records UK release, under exclusive licence to Warner Music UK Limited, ℗ 2025 Ed Sheeran Limited
+
+        Engineer: Akash Musherejee
+        Assistant Mixer: Bryce Bordone
+        Acoustic Guitar: Ed Sheeran
+        Producer: Ed Sheeran
+        Vocals: Ed Sheeran
+        Ghatam: Ganesh Murali
+        Tambourine: Ganesh Murali
+        Engineer: Graham Archer
+        Unknown: Graham Archer
+        Producer: ILYA
+        Unknown: ILYA
+        Engineer: Ilya Salmanzadeh
+        Keyboards, Programmer: Ilya Salmanzadeh
+        Backing Vocals: Ilya Salmanzadeh
+        Castanets, Shaker, Tabla, Tambourine: Jayesh Kathak
+        Engineer: Jeremy Lertola
+        Acoustic Guitar: Johnny McDaid
+        Electric Guitar: Johnny McDaid
+        Producer: Johnny McDaid
+        Backing Vocals: Jonita Gandhi
+        Sitar: Megha Rawoot
+        Bansuri Flute: Rohan Sonwani
+        Producer: Savan Kotecha
+        Mixer: Serban Ghenea
+        Masterer: Stuart Hawkes
+        Assistant Engineer: Will Reynolds
+        Composer: Ed Sheeran
+        Composer: Ilya Salmanzadeh
+        Composer: Johnny McDaid
+        Composer: Savan Kotecha
+
+        Auto-generated by YouTube.' -metadata 'synopsis=Provided to YouTube by Gingerbread Man Records / Atlantic Records UK
+
+        Heaven · Ed Sheeran
+
+        Play
+
+        ℗ A Gingerbread Man Records and Atlantic Records UK release, under exclusive licence to Warner Music UK Limited, ℗ 2025 Ed Sheeran Limited
+
+        Engineer: Akash Musherejee
+        Assistant Mixer: Bryce Bordone
+        Acoustic Guitar: Ed Sheeran
+        Producer: Ed Sheeran
+        Vocals: Ed Sheeran
+        Ghatam: Ganesh Murali
+        Tambourine: Ganesh Murali
+        Engineer: Graham Archer
+        Unknown: Graham Archer
+        Producer: ILYA
+        Unknown: ILYA
+        Engineer: Ilya Salmanzadeh
+        Keyboards, Programmer: Ilya Salmanzadeh
+        Backing Vocals: Ilya Salmanzadeh
+        Castanets, Shaker, Tabla, Tambourine: Jayesh Kathak
+        Engineer: Jeremy Lertola
+        Acoustic Guitar: Johnny McDaid
+        Electric Guitar: Johnny McDaid
+        Producer: Johnny McDaid
+        Backing Vocals: Jonita Gandhi
+        Sitar: Megha Rawoot
+        Bansuri Flute: Rohan Sonwani
+        Producer: Savan Kotecha
+        Mixer: Serban Ghenea
+        Masterer: Stuart Hawkes
+        Assistant Engineer: Will Reynolds
+        Composer: Ed Sheeran
+        Composer: Ilya Salmanzadeh
+        Composer: Johnny McDaid
+        Composer: Savan Kotecha
+
+        Auto-generated by YouTube.' -metadata 'purl=https://www.youtube.com/watch?v=Rk59L7yVjmo' -metadata 'comment=https://www.youtube.com/watch?v=Rk59L7yVjmo' -metadata 'artist=Ed Sheeran' -metadata genre=Music -metadata album=Play -movflags +faststart 'file:/Users/skitty/Music/MusicPipeline/Sandbox/Sandbox_Backup//Ed Sheeran/Play/Heaven.temp.m4a'
+
+        This whole thing is one "line" of output
+        they've dumped the entire youtube description in there
+        might need more than just a one line regex for this
+
         "purl=https://www.youtube.com/watch?v=Rk59L7yVjmo" -metadata | Permenant url. If stuff like this isn't recorded in the file, record it here
 
         "artist=Ed Sheeran" -metadata | This was recorded earlier
 
-        "genre=Music" -metadata | Record this in extra as the recorded genre
+        "genre=Music" -metadata | Record this in extra as the recorded genre. I do need some online database of genres too though
 
         "album=Play" | Should be able to get this from the path, if the path is playlist then check this. Save it in extra as Recorded Album
 
+
         -movflags +faststart "file:C:\MusicTools\MusicPipeline\Sandbox\Sandbox_Backup\Ed Sheeran\Play\Heaven.temp.m4a" | I think this is superfluous but I'm not sure
+ 
 
 Follow this for the next 9 songs (Indented)
         [download] Downloading item 2 of 13

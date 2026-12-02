@@ -35,7 +35,7 @@ Console.WriteLine("Starting Orchestrator");*/
 //Console.WriteLine(System.Environment.CommandLine); // Useful but not quite right "/Users/skitty/Music/MusicPipeline/src/MusicPipeline/bin/Debug/net10.0/MusicPipeline.dll"
 
 
-
+Console.OutputEncoding = System.Text.Encoding.UTF8; // Bloody terminals
 var orc = new Orchestrator();
 await orc.Start();
 //Console.WriteLine(new MusicPipeline.MyPath("[$UpperRootDir]/ffmpeg/bin/"));

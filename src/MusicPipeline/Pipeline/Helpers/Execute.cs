@@ -12,13 +12,19 @@ public class Helper
 
 	public static async Task<Process?> Execute(MyPath path, string arguments)
 	{
-		ProcessStartInfo startInfo = new ProcessStartInfo();
-		startInfo.CreateNoWindow = true;
-		startInfo.UseShellExecute = false;
-		startInfo.FileName = path.p;
-		startInfo.WindowStyle = ProcessWindowStyle.Hidden;
-		startInfo.RedirectStandardOutput = true;
-		startInfo.Arguments = $"{arguments}";
+		ProcessStartInfo startInfo = new ProcessStartInfo {
+			CreateNoWindow = true,
+			UseShellExecute = false,
+			FileName = path.p,
+			WindowStyle = ProcessWindowStyle.Hidden,
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+			StandardOutputEncoding = System.Text.Encoding.UTF8,
+			StandardErrorEncoding = System.Text.Encoding.UTF8,
+			Arguments = $"{arguments}",
+		};
+		startInfo.Environment["PYTHONUTF8"] = "1";
+		startInfo.Environment["PYTHONIOENCODING"] = "utf-8";
 
 		return Process.Start(startInfo);
 	}

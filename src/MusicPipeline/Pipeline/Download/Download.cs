@@ -288,6 +288,19 @@ class Downloader
 		);
 		*/
 
+		/*
+		using var process = new Process { StartInfo = startInfo };
+
+		process.OutputDataReceived += (sender, e) => { if (e.Data != null) Console.WriteLine(e.Data); };
+		process.ErrorDataReceived += (sender, e) => { if (e.Data != null) Console.Error.WriteLine(e.Data); };
+
+		process.Start();
+		process.BeginOutputReadLine();
+		process.BeginErrorReadLine();
+		await process.WaitForExitAsync();
+		*/
+		// Should consider the use of higher order functions here
+
 		// Should probably move this whole run with shell thing into the execute helpers
 		string YTDLPArgs = $"{shellCommandFlag}c \"{YTDLPPath} {downloadArguments} 2>&1\"";
 		await log.Out($"YTDLPArgs = {YTDLPArgs}", DefaultColours.Debug);
@@ -420,9 +433,16 @@ class Downloader
 		
 		// Playlist url now working!
 
+		// Wait I'm an idiot we already had the playlist url from the playlists list
+		// Bruh
+
 		// Get all the songs
 		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath);
 		Dictionary<int, SongIdentifier> allSongs = data.songs;
+		foreach ((int id, var song) in allSongs) {
+			// Handle metadata adjustments etc
+			song.Playlist = playlistURL;
+		}
 		int totalSongs = data.total; // Some things may want to check that the total is the same as the number of 
 		// Ignore errors
 			// Use a helper to get the list of every individual song
