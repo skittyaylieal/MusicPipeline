@@ -29,6 +29,45 @@ public class Helper
 		return Process.Start(startInfo);
 	}
 
+	public static async Task FullExecute(MyPath path, string args, Func<Task> nullFunction, Func<string, Task> outputFunction, Func<Task> cleanExitFunction, Func<Exception, Task> exceptionFunction, Func<Task> finalFunction)
+	{
+		var startInfo = new ProcessStartInfo {
+			CreateNoWindow = true,
+			UseShellExecute = false,
+			FileName = path.p,
+			WindowStyle = ProcessWindowStyle.Hidden,
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+			StandardOutputEncoding = System.Text.Encoding.UTF8,
+			StandardErrorEncoding = System.Text.Encoding.UTF8,
+			Arguments = $"{args}",
+		};
+		startInfo.Environment["PYTHONUTF8"] = "1";
+		startInfo.Environment["PYTHONIOENCODING"] = "utf-8";
+
+
+		try 
+		{
+			using (var process = Process.Start(startInfo)) {
+				if (process is null) {
+					await nullFunction();
+					return;
+				}
+				while (await process.StandardOutput.ReadLineAsync() is { } line) {
+					await outputFunction(line);
+				}
+
+				await process.WaitForExitAsync();
+				await cleanExitFunction();
+				return;
+			}
+		} catch (Exception ex) {
+			await exceptionFunction(ex);
+		} finally {
+			await finalFunction();
+		}
+	}
+
 	public static async Task<Result> RunSilentAsync(string path, string args, string user, string procName)
 	=> await RunSilentAsync(new MyPath(path), args, user, procName);
 

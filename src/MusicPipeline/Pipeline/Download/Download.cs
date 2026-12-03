@@ -358,9 +358,8 @@ class Downloader
 
 				// This is all ridiculous
 
-				string? currentLine;
-				List<string> lines = [""];
-				DataReceivedEventHandler outputHandler = async (sender, e) => {
+				//string? currentLine;
+				/*DataReceivedEventHandler outputHandler = async (sender, e) => {
 					if (!(e.Data is null)) {
 						currentLine = e.Data;
 						int? errorCode = colourCode;
@@ -369,8 +368,18 @@ class Downloader
 						await log.Out(currentLine, errorCode);
 						lines.Add(currentLine);
 					}};
-				YTDLPProcess.OutputDataReceived += outputHandler;
-				YTDLPProcess.ErrorDataReceived += outputHandler;
+				*/
+				// Awww this doesn't work because async
+				//YTDLPProcess.OutputDataReceived += outputHandler;
+				//YTDLPProcess.ErrorDataReceived += outputHandler;
+				List<string> lines = [""];
+				while (await YTDLPProcess.StandardOutput.ReadLineAsync() is { } currentLine) {
+					int? errorCode = colourCode;
+						if (currentLine.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
+						else if (currentLine.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
+						await log.Out(currentLine, errorCode);
+						lines.Add(currentLine);
+				}
 				MyPath errorFile = new($"[$ConfigDir]/run_errors_playlist{index+1}.txt");
 				await File.AppendAllTextAsync(errorFile.p, String.Join("\n", lines));
 				
