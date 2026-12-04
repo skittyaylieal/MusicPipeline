@@ -304,119 +304,159 @@ class Downloader
 		// Should probably move this whole run with shell thing into the execute helpers
 		string YTDLPArgs = $"{shellCommandFlag}c \"{YTDLPPath} {downloadArguments} 2>&1\"";
 		await log.Out($"YTDLPArgs = {YTDLPArgs}", DefaultColours.Debug);
-		try
-		{
-			using (Process? YTDLPProcess = await Helper.Execute(shellShortcut, YTDLPArgs))
-			{
-				if (YTDLPProcess is null) {
-					DateTime endError = DateTime.UtcNow;
-					TimeSpan elapsedError = endError - threadStart;
-					await log.Out($"elapsed = {elapsedError}, end = {endError}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
-					await log.Out("YTDLPProcess is null", DefaultColours.Error, true);
-					bool addedError = res.TryAdd(index, new Result("DownloaderThread", false, elapsedError, "YTDLPProcess is Null"));
-					if (!addedError) {
-						do {
-							Thread.Sleep(dictTimeOut);
-							addedError = res.TryAdd(index, new Result("DownloaderThread", false, elapsedError, "YTDLPProcess is Null"));
-						} while (!addedError);
-					}
-					return;
-				}
+		Func<Task> nullFunc = async () => {
+			DateTime endError = DateTime.UtcNow;
+			TimeSpan elapsedError = endError - threadStart;
+			await log.Out($"elapsed = {elapsedError}, end = {endError}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
+			await log.Out("YTDLPProcess is null", DefaultColours.Error, true);
+			res[index] = new Result("DownloaderThread", false, elapsedError, "YTDLPProcess is Null");};
 
-				/*string lastOutputLine = "";
-				string lastErrorLine = "";
-				List<string> lines = new();
-				while (!((await YTDLPProcess.StandardOutput.ReadLineAsync() ?? await YTDLPProcess.StandardError.ReadLineAsync()) == null)) {
-					string? currentOutput = await YTDLPProcess.StandardOutput.ReadLineAsync();
-					string? currentError = await YTDLPProcess.StandardError.ReadLineAsync();
-					if (currentOutput != null || currentError != null) {
-						if (lastOutputLine != currentOutput) {await log.Out(currentOutput, colourCode); lines.Add(currentOutput);}
-						int? errorCode = colourCode;
-						if (currentError.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
-						else if (currentError.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
-						if (lastErrorLine != currentError) {await log.Out(currentError, errorCode); lines.Add(currentError);}
-					}
-					lastOutputLine = currentOutput; lastErrorLine = currentError;
-				}
-				*/
 
-				// Ok redoing this
+		List<string> lines = [""];
+		Func<string, Task> outputFunc = async (line) => {
+			int? errorCode = colourCode;
+			if (line.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
+			else if (line.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
+			await log.Out(line, errorCode);
+			lines.Add(line);};
 
-				/*
-				KeyValuePair<string, int> currentLine = new; // The line and the colour
-				List<string> lines = new();
-				while (!((currentLine = await Helper.ProcessOutput(YTDLPProcess, colourCode)) is null)) {
-					log.Out(currentLine.Key, currentLine.Value);
-					lines.Add(currentLine);
-				}
-				*/
+		Func<Task> cleanExitFunc = async () => {
+			MyPath errorFile = new($"[$ConfigDir]/run_errors_playlist{index+1}.txt");
+			await File.AppendAllTextAsync(errorFile.p, String.Join("\n", lines));
+			DateTime end = DateTime.UtcNow;
+			TimeSpan elapsed = end - threadStart;
+			await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
+			KeyValuePair<bool, string> errors = await GetErrorsInThread(index);
+			res[index] = new Result("DownloaderThread", errors.Key, elapsed, errors.Value);};
 
-				/*
-				// That won't work, trying again
-				List<string> lines = await Helper.ProcessOutput(YTDLPProcess, l, colourCode);
-				*/
-
-				// This is all ridiculous
-
-				//string? currentLine;
-				/*DataReceivedEventHandler outputHandler = async (sender, e) => {
-					if (!(e.Data is null)) {
-						currentLine = e.Data;
-						int? errorCode = colourCode;
-						if (currentLine.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
-						else if (currentLine.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
-						await log.Out(currentLine, errorCode);
-						lines.Add(currentLine);
-					}};
-				*/
-				// Awww this doesn't work because async
-				//YTDLPProcess.OutputDataReceived += outputHandler;
-				//YTDLPProcess.ErrorDataReceived += outputHandler;
-				List<string> lines = [""];
-				while (await YTDLPProcess.StandardOutput.ReadLineAsync() is { } currentLine) {
-					int? errorCode = colourCode;
-						if (currentLine.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
-						else if (currentLine.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
-						await log.Out(currentLine, errorCode);
-						lines.Add(currentLine);
-				}
-				MyPath errorFile = new($"[$ConfigDir]/run_errors_playlist{index+1}.txt");
-				await File.AppendAllTextAsync(errorFile.p, String.Join("\n", lines));
-				
-
-				await YTDLPProcess.WaitForExitAsync();
-				DateTime end = DateTime.UtcNow;
-				TimeSpan elapsed = end - threadStart;
-				await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
-				KeyValuePair<bool, string> errors = await GetErrorsInThread(index);
-				bool added = res.TryAdd(index, new Result("DownloaderThread", errors.Key, elapsed, errors.Value));
-				if (!added) {
-					do {
-						Thread.Sleep(dictTimeOut);
-						added = res.TryAdd(index, new Result("DownloaderThread", errors.Key, elapsed, errors.Value));
-					} while (!added);
-				}
-				return;
-			}
-		}
-		catch (System.ComponentModel.Win32Exception ex)
-		{
+		Func<Exception, Task> exceptionFunc = async (ex) => {
 			DateTime end = DateTime.UtcNow;
 			TimeSpan elapsed = end - threadStart;
 			await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
 			await log.Out(ex.Message, DefaultColours.Error, true);
-			bool added = res.TryAdd(index, new Result("DownloaderThread", elapsed, $"Win32Exception thrown: {ex.Message}"));
-			if (!added) {
-				do {
-					Thread.Sleep(dictTimeOut);
-					added = res.TryAdd(index, new Result("DownloaderThread", elapsed, $"Win32Exception thrown: {ex.Message}"));
-				} while (!added);
-			}
-		}
-		finally
-		{
-			if (cleanSweep) File.Delete(historyPath.p);
-		}
+			res[index] = new Result("DownloaderThread", elapsed, $"Win32Exception thrown: {ex.Message}");};
+
+		Func<Task> finalFunc = async () => {if (cleanSweep) File.Delete(historyPath.p);};
+
+
+		await Helper.FullExecute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
+		//V Doesn't work at all. Need to find out why
+		//await Helper.FullExecute(YTDLPPath, downloadArguments, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
+
+		// try
+		// {
+		// 	using (Process? YTDLPProcess = await Helper.Execute(shellShortcut, YTDLPArgs))
+		// 	{
+		// 		if (YTDLPProcess is null) {
+		// 			DateTime endError = DateTime.UtcNow;
+		// 			TimeSpan elapsedError = endError - threadStart;
+		// 			await log.Out($"elapsed = {elapsedError}, end = {endError}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
+		// 			await log.Out("YTDLPProcess is null", DefaultColours.Error, true);
+		// 			bool addedError = res.TryAdd(index, new Result("DownloaderThread", false, elapsedError, "YTDLPProcess is Null"));
+		// 			if (!addedError) {
+		// 				do {
+		// 					Thread.Sleep(dictTimeOut);
+		// 					addedError = res.TryAdd(index, new Result("DownloaderThread", false, elapsedError, "YTDLPProcess is Null"));
+		// 				} while (!addedError);
+		// 			}
+		// 			return;
+		// 		}
+
+		// 		/*string lastOutputLine = "";
+		// 		string lastErrorLine = "";
+		// 		List<string> lines = new();
+		// 		while (!((await YTDLPProcess.StandardOutput.ReadLineAsync() ?? await YTDLPProcess.StandardError.ReadLineAsync()) == null)) {
+		// 			string? currentOutput = await YTDLPProcess.StandardOutput.ReadLineAsync();
+		// 			string? currentError = await YTDLPProcess.StandardError.ReadLineAsync();
+		// 			if (currentOutput != null || currentError != null) {
+		// 				if (lastOutputLine != currentOutput) {await log.Out(currentOutput, colourCode); lines.Add(currentOutput);}
+		// 				int? errorCode = colourCode;
+		// 				if (currentError.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
+		// 				else if (currentError.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
+		// 				if (lastErrorLine != currentError) {await log.Out(currentError, errorCode); lines.Add(currentError);}
+		// 			}
+		// 			lastOutputLine = currentOutput; lastErrorLine = currentError;
+		// 		}
+		// 		*/
+
+		// 		// Ok redoing this
+
+		// 		/*
+		// 		KeyValuePair<string, int> currentLine = new; // The line and the colour
+		// 		List<string> lines = new();
+		// 		while (!((currentLine = await Helper.ProcessOutput(YTDLPProcess, colourCode)) is null)) {
+		// 			log.Out(currentLine.Key, currentLine.Value);
+		// 			lines.Add(currentLine);
+		// 		}
+		// 		*/
+
+		// 		/*
+		// 		// That won't work, trying again
+		// 		List<string> lines = await Helper.ProcessOutput(YTDLPProcess, l, colourCode);
+		// 		*/
+
+		// 		// This is all ridiculous
+
+		// 		//string? currentLine;
+		// 		/*DataReceivedEventHandler outputHandler = async (sender, e) => {
+		// 			if (!(e.Data is null)) {
+		// 				currentLine = e.Data;
+		// 				int? errorCode = colourCode;
+		// 				if (currentLine.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
+		// 				else if (currentLine.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
+		// 				await log.Out(currentLine, errorCode);
+		// 				lines.Add(currentLine);
+		// 			}};
+		// 		*/
+		// 		// Awww this doesn't work because async
+		// 		//YTDLPProcess.OutputDataReceived += outputHandler;
+		// 		//YTDLPProcess.ErrorDataReceived += outputHandler;
+				
+		//		List<string> lines = [""];
+		// 		while (await YTDLPProcess.StandardOutput.ReadLineAsync() is { } currentLine) {
+		// 			int? errorCode = colourCode;
+		// 			if (currentLine.Contains("WARNING: ")) {errorCode = DefaultColours.Warning;}
+		// 			else if (currentLine.Contains("ERROR: ")) {errorCode = DefaultColours.Error;}
+		// 			await log.Out(currentLine, errorCode);
+		// 			lines.Add(currentLine);
+		// 		}
+		// 		MyPath errorFile = new($"[$ConfigDir]/run_errors_playlist{index+1}.txt");
+		// 		await File.AppendAllTextAsync(errorFile.p, String.Join("\n", lines));
+				
+
+		// 		await YTDLPProcess.WaitForExitAsync();
+		// 		DateTime end = DateTime.UtcNow;
+		// 		TimeSpan elapsed = end - threadStart;
+		// 		await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
+		// 		KeyValuePair<bool, string> errors = await GetErrorsInThread(index);
+		// 		bool added = res.TryAdd(index, new Result("DownloaderThread", errors.Key, elapsed, errors.Value));
+		// 		if (!added) {
+		// 			do {
+		// 				Thread.Sleep(dictTimeOut);
+		// 				added = res.TryAdd(index, new Result("DownloaderThread", errors.Key, elapsed, errors.Value));
+		// 			} while (!added);
+		// 		}
+		// 		return;
+		// 	}
+		// }
+		// catch (System.ComponentModel.Win32Exception ex)
+		// {
+		// 	DateTime end = DateTime.UtcNow;
+		// 	TimeSpan elapsed = end - threadStart;
+		// 	await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
+		// 	await log.Out(ex.Message, DefaultColours.Error, true);
+		// 	bool added = res.TryAdd(index, new Result("DownloaderThread", elapsed, $"Win32Exception thrown: {ex.Message}"));
+		// 	if (!added) {
+		// 		do {
+		// 			Thread.Sleep(dictTimeOut);
+		// 			added = res.TryAdd(index, new Result("DownloaderThread", elapsed, $"Win32Exception thrown: {ex.Message}"));
+		// 		} while (!added);
+		// 	}
+		// }
+		// finally
+		// {
+		// 	if (cleanSweep) File.Delete(historyPath.p);
+		// }
 	}
 
 	public async Task<List<SongIdentifier>> GetAffectedSongInfoInThread(int index)
