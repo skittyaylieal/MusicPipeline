@@ -196,52 +196,24 @@ public class Helper
 
 	public static async Task<Result> RunSilentAsync(MyPath path, string arguments, string user, string procName)
 	{
-		DateTime start = DateTime.UtcNow;
-		ProcessStartInfo startInfo = new ProcessStartInfo {
-			CreateNoWindow = true,
-			UseShellExecute = false,
-			FileName = path.p,
-			WindowStyle = ProcessWindowStyle.Hidden,
-			RedirectStandardOutput = true,
-			RedirectStandardError = true,
-			StandardOutputEncoding = System.Text.Encoding.UTF8,
-			StandardErrorEncoding = System.Text.Encoding.UTF8,
-			Arguments = $"{arguments}",
-		};
-		startInfo.Environment["PYTHONUTF8"] = "1";
-		startInfo.Environment["PYTHONIOENCODING"] = "utf-8";
+		Result res = new();
+		Func<Task> nullFunc = async () => {
+			DateTime endError = DateTime.UtcNow;
+			TimeSpan elapsedError = endError - start;
+			res = new Result(user, false, elapsedError, $"{procName} is Null");};
 
-		Process? proc = Process.Start(startInfo);
-		try
-		{
-			using (proc)
-			{
-				if (proc is null) {
-					DateTime endError = DateTime.UtcNow;
-					TimeSpan elapsedError = endError - start;
-					return new Result(user, false, elapsedError, $"{procName} is Null");
-				}
-				/*
-				string? currentLine;
-				while (!((currentLine = (await proc.StandardOutput.ReadLineAsync())) == null)) {
-					if (currentLine != null) {
-						await l.Out(currentLine);
-					}
-				}
-				*/
-
-				await proc.WaitForExitAsync();
-				DateTime end = DateTime.UtcNow;
-				TimeSpan elapsed = end - start;
-				return new Result(user, true, elapsed);
-			}
-		}
-		catch (System.ComponentModel.Win32Exception ex)
-		{
+		Func<Task> cleanExitFunc = async () => {
 			DateTime end = DateTime.UtcNow;
 			TimeSpan elapsed = end - start;
-			return new Result(user, false, elapsed, ex.Message);
-		}
+			res = new Result(user, true, elapsed);};
+
+		Func<Exception, Task> exceptionFunc = async (ex) => {
+			DateTime end = DateTime.UtcNow;
+			TimeSpan elapsed = end - start;
+			res = new Result(user, false, elapsed, ex.Message);};
+
+		await Execute(path, arguments, nullFunc, cleanExitFunc, exceptionFunc);
+		return res;
 	}
 
 }
