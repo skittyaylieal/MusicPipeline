@@ -197,6 +197,7 @@ public class Helper
 	public static async Task<Result> RunSilentAsync(MyPath path, string arguments, string user, string procName)
 	{
 		Result res = new();
+		DateTime start = DateTime.UtcNow;
 		Func<Task> nullFunc = async () => {
 			DateTime endError = DateTime.UtcNow;
 			TimeSpan elapsedError = endError - start;

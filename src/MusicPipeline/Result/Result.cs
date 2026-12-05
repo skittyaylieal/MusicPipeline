@@ -12,6 +12,12 @@ public class Result
 	public TimeSpan Elapsed;
 	public string? Error;
 	public Dictionary<int, List<SongIdentifier>>? Songs; // The int is for multithreaded sections
+
+	public Result()
+	{
+		Step = "";
+		Outcome = false;
+	}
 	
 	public Result(string step, bool outcome, TimeSpan elapsed, string error, Dictionary<int, List<SongIdentifier>>? songs)
 	{
