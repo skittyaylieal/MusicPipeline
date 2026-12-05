@@ -35,7 +35,6 @@ class Downloader
 	//private int maxSleepInterval = 0;
 	//private int sleepRequests = 0;
 	private int maxDownloadThreads = 0;
-	private int dictTimeOut = 50; // TODO: Add to profile
 	private bool cleanSweep = false;
 	private DateTime start = new DateTime();
 	private ConcurrentDictionary<int, Result> res = new();
@@ -339,7 +338,7 @@ class Downloader
 		Func<Task> finalFunc = async () => {if (cleanSweep) File.Delete(historyPath.p);};
 
 
-		await Helper.FullExecute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
+		await Helper.Execute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
 		//V Doesn't work at all. Need to find out why
 		//await Helper.FullExecute(YTDLPPath, downloadArguments, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
 

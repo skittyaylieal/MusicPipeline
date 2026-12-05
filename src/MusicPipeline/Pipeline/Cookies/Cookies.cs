@@ -66,39 +66,57 @@ class Cookies(/*Profile activeProfile, LogEngine logEngine*/)
 
 		await l.Out("Cookie and YTDLP files located successfully!", DefaultColours.Success, true);
 		await l.Out("Testing cookies on YouTube.");
-		try
-		{
-			using (Process? YTDLPProcess = await Helper.Execute(YTDLPPath, $"--cookies \"{cookieFile}\" --simulate --quiet {testURL}"))
-			{
-				if (YTDLPProcess is null) {
-					DateTime endError = DateTime.UtcNow;
-					TimeSpan elapsedError = endError - start;
-					res.Append(new Result("Cookie Verification", false, elapsedError, "YTDLPProcess is Null"));
-					return res;
-				}
-				// The cookie check uses --quiet so doesn't have any output
-				// But this is a useful example for other programs
-				/*
-				string? currentLine;
-				while (!((currentLine = (await YTDLPProcess.StandardOutput.ReadLineAsync())) == null)) {
-					if (currentLine != null) {
-						await LogEngine.Out(currentLine);
-					}
-				}
-				*/
 
-				await YTDLPProcess.WaitForExitAsync();
-				DateTime end = DateTime.UtcNow;
-				TimeSpan elapsed = end - start;
-				res.Append(new Result("Cookie Verification", true, elapsed));
-			}
-		}
-		catch (System.ComponentModel.Win32Exception ex)
-		{
+		Func<Task> nullFunc = async () => {
+			DateTime endError = DateTime.UtcNow;
+			TimeSpan elapsedError = endError - start;
+			res.Append(new Result("Cookie Verification", false, elapsedError, "YTDLPProcess is Null"));};
+
+		Func<Task> cleanExitFunc = async () => {
 			DateTime end = DateTime.UtcNow;
 			TimeSpan elapsed = end - start;
-			res.Append(new Result("Cookie Verification", false, elapsed, ex.Message));
-		}
+			res.Append(new Result("Cookie Verification", true, elapsed));};
+
+		Func<Exception, Task> exceptionFunc = async (ex) => {
+			DateTime end = DateTime.UtcNow;
+			TimeSpan elapsed = end - start;
+			await l.Out($"Error: {ex.Message}", DefaultColours.Error, true);
+			res.Append(new Result("Cookie Verification", false, elapsed, ex.Message));};
+
+		await Helper.Execute(YTDLPPath, $"--cookies \"{cookieFile}\" --simulate --quiet {testURL}", nullFunc, async (line) => await l.Out(line), cleanExitFunc, exceptionFunc);
+		// try
+		// {
+		// 	using (Process? YTDLPProcess = await Helper.Execute(YTDLPPath, $"--cookies \"{cookieFile}\" --simulate --quiet {testURL}"))
+		// 	{
+		// 		if (YTDLPProcess is null) {
+		// 			DateTime endError = DateTime.UtcNow;
+		// 			TimeSpan elapsedError = endError - start;
+		// 			res.Append(new Result("Cookie Verification", false, elapsedError, "YTDLPProcess is Null"));
+		// 			return res;
+		// 		}
+		// 		// The cookie check uses --quiet so doesn't have any output
+		// 		// But this is a useful example for other programs
+		// 		/*
+		// 		string? currentLine;
+		// 		while (!((currentLine = (await YTDLPProcess.StandardOutput.ReadLineAsync())) == null)) {
+		// 			if (currentLine != null) {
+		// 				await LogEngine.Out(currentLine);
+		// 			}
+		// 		}
+		// 		*/
+
+		// 		await YTDLPProcess.WaitForExitAsync();
+		// 		DateTime end = DateTime.UtcNow;
+		// 		TimeSpan elapsed = end - start;
+		// 		res.Append(new Result("Cookie Verification", true, elapsed));
+		// 	}
+		// }
+		// catch (System.ComponentModel.Win32Exception ex)
+		// {
+		// 	DateTime end = DateTime.UtcNow;
+		// 	TimeSpan elapsed = end - start;
+		// 	res.Append(new Result("Cookie Verification", false, elapsed, ex.Message));
+		// }
 		return res;
 	}
 }
