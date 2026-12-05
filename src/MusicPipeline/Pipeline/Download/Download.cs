@@ -79,7 +79,7 @@ class Downloader
 		// ClearOutErrorFiles() does more than what LogEngine should be responsible for, so I would recommend against moving that code into LogEngine.
 		DateTime officialStartTime = DateTime.UtcNow;
 		await LogStartTime(l, iAmDebugging, officialStartTime);
-		await ClearOutErrorFiles(l);
+		//await ClearOutErrorFiles(l);
 		await WriteBanner(l);
 		await CreateBackupDirectory(l);
 		await SetCleanSweep(l, cleanSweep);
@@ -337,7 +337,7 @@ class Downloader
 		Func<Task> finalFunc = async () => {if (cleanSweep) File.Delete(historyPath.p);};
 
 
-		await Helper.Execute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
+		//await Helper.Execute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
 		KeyValuePair<bool, string> errors = await GetErrorsInThread(index);
 		res[index] = new Result("DownloaderThread", errors.Key, elapsed, errors.Value);	
 		//V Doesn't work at all. Need to find out why

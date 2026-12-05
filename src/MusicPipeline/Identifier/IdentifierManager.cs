@@ -65,16 +65,19 @@ public class IdentifierHelper
 		// TODO: Handle expressions
 		// All the more interesting metadata needs more thought put into extracting it.
 	];
-	public static SongIdentifier GetIdentifierFromYTDLPOutput(List<string> output)
+	public static SongIdentifier GetIdentifierFromYTDLPOutput(List<string> output, Func<string, Task>? debug = null)
 	{
+		debug = debug ?? new (async (temp) => await Task.CompletedTask);
 		// Ok so
 		// For each line we run another function which matches it with the possible regexes and then returns a matchCollection
 		// Then somehow handle those™
-		/*foreach (string line in output) {
+		//debug("Why did I make this recursive");
+		debug("Iterating through output");
+		foreach (string line in output) {
 			continue;
-		}*/
+		}
 
-		return new(["Null"], "YTDLP");
+		return new(["Null"], "");
 	}
 
 	private static MatchCollection? FindMatchesInLine(string line)

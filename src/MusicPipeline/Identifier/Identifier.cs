@@ -83,12 +83,13 @@ public class SongIdentifier
 	public SongIdentifier() { }
 
 	[SetsRequiredMembers]
-	public SongIdentifier(List<string> scriptOutput, string step)
+	public SongIdentifier(List<string> scriptOutput, string step, Func<string, Task>? debug = null)
 	{
+		debug = debug ?? new (async (temp) => await Task.CompletedTask);
 		SongIdentifier id = this;
 		switch (step) {
 			case "YTDLP": 
-				id = IdentifierHelper.GetIdentifierFromYTDLPOutput(scriptOutput);
+				id = IdentifierHelper.GetIdentifierFromYTDLPOutput(scriptOutput, debug);
 				break;
 			// TODO: Add more cases with each step
 		}

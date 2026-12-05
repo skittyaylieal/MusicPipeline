@@ -175,14 +175,14 @@ public class YTDLPHelpers
 		//}
 		
 		await debug("Iterating allFileLinesNumbered");
-		int debugI = 0;
+		//int debugI = 0;
 		foreach (var val in allFileLinesNumbered.Values) {
 			// Doing it like this rather than foreach, garuntees it to be in line order
 			if (Regex.IsMatch(val, _songDeclarePattern)) {
-				await debug("Matched");
+				//await debug("Matched");
 				// If the current line is a song decleration
 				inSong = true;
-				await debug($"Line = {val}");
+				//await debug($"Line = {val}");
 				//I think here we probably only care about the first match.
 				//Console.WriteLine($"First capture value = {matches[0].Value}, Regex Capture count = {matches.Count}, first Matches() match = {matches[0].Value}, Matches() = {matches}");				
 				(int, int) numbersPair = GetFirstTwoNumbersInPattern(val, _songDeclarePattern);
@@ -201,14 +201,15 @@ public class YTDLPHelpers
 			}
 			// IF I have any issues with things that are after the end of a song but before the start of the next, add a pattern for the end of the song
 			else if (inSong == true) {
-				await debug("In song");
+				//await debug("In song");
 				songs[songNum].Add(val);
-				await debug($"songs[songNum] = {songs[songNum].ToString()}");
-				await debug($"Line = {debugI}");
+				//await debug($"songs[songNum] = {songs[songNum].ToString()}");
+				//await debug($"Line = {val}");
+				//await debug($"LineNo = {debugI}");
 				//foreach (string x in songs[songNum])
 				//	await l.Out($"x = {x}", DefaultColours.Debug);
 			}
-			debugI++;
+			//debugI++;
 			//else {
 			//	await l.Out("Not in song nor matched", DefaultColours.Debug);
 			//	await l.Out($"val = {val}, i = {i}", DefaultColours.Debug);
@@ -224,8 +225,9 @@ public class YTDLPHelpers
 		// So we now have a dictionary of all the text for each song
 		// Now we need to make a songIdentifier from that
 		// I shall make another helper method!
+		await debug("Iterating through songs");
 		foreach (KeyValuePair<int, List<string>> song in songs) {
-			res.Add(song.Key, new SongIdentifier(song.Value, "YTDLP"));
+			res.Add(song.Key, new SongIdentifier(song.Value, "YTDLP", debug));
 		}
 
 		return (total, res);
