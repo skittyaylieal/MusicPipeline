@@ -194,6 +194,7 @@ class Downloader
 
 	private async Task DownloadThread(int index)
 	{
+		TimeSpan elapsed = new(0);
 		LogEngine? log = new(l.LogFile);
 		log.UserName = $"DownloaderThread-{index+1}";
 		DateTime threadStart = DateTime.UtcNow;
@@ -323,14 +324,12 @@ class Downloader
 			MyPath errorFile = new($"[$ConfigDir]/run_errors_playlist{index+1}.txt");
 			await File.AppendAllTextAsync(errorFile.p, String.Join("\n", lines));
 			DateTime end = DateTime.UtcNow;
-			TimeSpan elapsed = end - threadStart;
-			await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
-			KeyValuePair<bool, string> errors = await GetErrorsInThread(index);
-			res[index] = new Result("DownloaderThread", errors.Key, elapsed, errors.Value);};
+			elapsed = end - threadStart;
+			await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);};
 
 		Func<Exception, Task> exceptionFunc = async (ex) => {
 			DateTime end = DateTime.UtcNow;
-			TimeSpan elapsed = end - threadStart;
+			elapsed = end - threadStart;
 			await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
 			await log.Out(ex.Message, DefaultColours.Error, true);
 			res[index] = new Result("DownloaderThread", elapsed, $"Win32Exception thrown: {ex.Message}");};
@@ -339,6 +338,8 @@ class Downloader
 
 
 		await Helper.Execute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
+		KeyValuePair<bool, string> errors = await GetErrorsInThread(index);
+		res[index] = new Result("DownloaderThread", errors.Key, elapsed, errors.Value);	
 		//V Doesn't work at all. Need to find out why
 		//await Helper.FullExecute(YTDLPPath, downloadArguments, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
 

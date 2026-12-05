@@ -70,9 +70,9 @@ public class IdentifierHelper
 		// Ok so
 		// For each line we run another function which matches it with the possible regexes and then returns a matchCollection
 		// Then somehow handle those™
-		foreach (string line in output) {
+		/*foreach (string line in output) {
 			continue;
-		}
+		}*/
 
 		return new(["Null"], "YTDLP");
 	}
