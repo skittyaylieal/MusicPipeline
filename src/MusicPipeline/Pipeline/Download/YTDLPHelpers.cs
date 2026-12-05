@@ -44,14 +44,17 @@ public class YTDLPHelpers
 	public static async Task<Dictionary<int, SongIdentifier>> GetSongsFromRunLogFile(MyPath path) 
 		=> (await GetAllSongsFromRunLogFile(path)).songs;
 
-	public static async Task<(int total, Dictionary<int, SongIdentifier> songs)> GetAllSongsFromRunLogFile(MyPath path)
+	public static async Task<(int total, Dictionary<int, SongIdentifier> songs)> GetAllSongsFromRunLogFile(MyPath path, Func<string, Task>? debug = null)
 	{
+		debug = debug ?? new (async (temp) => await Task.CompletedTask);
 		Dictionary<int, SongIdentifier> res = new();
 		//l.UserName = "YTDLPHelper";
 		int total = 0;
 		// Get all text in file
 		//MatchCollection? matchCollection = null;
+		await debug("Getting all text");
 		string allFileText = await File.ReadAllTextAsync(path.p);
+		await debug("Splitting lines");
 		Dictionary<int, string> allFileLinesNumbered = await StringHelpers.SplitLinesDict(allFileText);
 
 		//Console.WriteLine(allFileText);
@@ -171,15 +174,15 @@ public class YTDLPHelpers
 		//	await l.Out($"kvp.Value = {kvp.Value}", DefaultColours.Debug);
 		//}
 		
-
-		for (int i = 0; i < allFileLinesNumbered.Count; i++) {
-			string val = allFileLinesNumbered[i];
+		await debug("Iterating allFileLinesNumbered");
+		int debugI = 0;
+		foreach (var val in allFileLinesNumbered.Values) {
 			// Doing it like this rather than foreach, garuntees it to be in line order
 			if (Regex.IsMatch(val, _songDeclarePattern)) {
-				//await l.Out("Matched", DefaultColours.Debug);
+				await debug("Matched");
 				// If the current line is a song decleration
 				inSong = true;
-				//await l.Out($"Line = {val}", DefaultColours.Debug);
+				await debug($"Line = {val}");
 				//I think here we probably only care about the first match.
 				//Console.WriteLine($"First capture value = {matches[0].Value}, Regex Capture count = {matches.Count}, first Matches() match = {matches[0].Value}, Matches() = {matches}");				
 				(int, int) numbersPair = GetFirstTwoNumbersInPattern(val, _songDeclarePattern);
@@ -198,13 +201,14 @@ public class YTDLPHelpers
 			}
 			// IF I have any issues with things that are after the end of a song but before the start of the next, add a pattern for the end of the song
 			else if (inSong == true) {
-				//await l.Out("In song", DefaultColours.Debug);
+				await debug("In song");
 				songs[songNum].Add(val);
-				//await l.Out($"songs[songNum] = {songs[songNum].ToString()}", DefaultColours.Debug);
-				//await l.Out($"i = {i}", DefaultColours.Debug);
+				await debug($"songs[songNum] = {songs[songNum].ToString()}");
+				await debug($"Line = {debugI}");
 				//foreach (string x in songs[songNum])
 				//	await l.Out($"x = {x}", DefaultColours.Debug);
 			}
+			debugI++;
 			//else {
 			//	await l.Out("Not in song nor matched", DefaultColours.Debug);
 			//	await l.Out($"val = {val}, i = {i}", DefaultColours.Debug);

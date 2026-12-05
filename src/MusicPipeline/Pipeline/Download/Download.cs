@@ -488,7 +488,7 @@ class Downloader
 
 		// Get all the songs
 		await debug("Getting all songs");
-		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath);
+		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath, (message) => l.Out(message, "YTDLPHelper", DefaultColours.Debug));
 		await debug("Got data");
 		Dictionary<int, SongIdentifier> allSongs = data.songs;
 		await debug("Going through songs");

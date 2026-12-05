@@ -42,6 +42,7 @@ public class LogEngine
 	public async Task Out(string message, string userName) => await MyOut(message, userName);
 	public async Task Out(string message, int? fontColourCode) => await MyOut(message, "", fontColourCode, false);
 	public async Task Out(string message, int? fontColourCode, bool applyColourToEntireMessage) => await MyOut(message, "", fontColourCode, applyColourToEntireMessage);
+	public async Task Out(string message, string userName, int? fontColourCode) => await MyOut(message, userName, fontColourCode);
 	public async Task Out(string message, string userName, int? fontColourCode, bool applyColourToEntireMessage) => await MyOut(message, userName, fontColourCode, applyColourToEntireMessage);
 
 	private async Task Engine(string message, string userName, int? fontColourCode, bool applyColourToEntireMessage = false, MyPath? logFileParam = null)
