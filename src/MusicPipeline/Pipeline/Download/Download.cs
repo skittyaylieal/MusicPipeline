@@ -489,7 +489,7 @@ class Downloader
 		// Get all the songs
 		await debug("Getting all songs");
 		Func<string, Task> otherDebug = async (message) => await l.Out(message, "YTDLPHelper", DefaultColours.Debug);
-		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath);
+		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath, playlistURL);
 		await debug("Got data");
 		Dictionary<int, SongIdentifier> allSongs = data.songs;
 		await debug("Going through songs");

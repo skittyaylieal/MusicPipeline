@@ -11,8 +11,8 @@ public class SongIdentifier
 	public UInt64 PermenantID {get; set;} = 0;
 	public string URL {get; set;} = "";
 	public required string Type {get; set;} = "";
-	public double SizeMB {get; set;} = 0.0;
-	public List<double> SizesCompressed {get; set;} = new([0.0]);
+	public List<double> SizesMB {get; set;} = new();
+	public List<double> SizesCompressed {get; set;} = new();
 	public string Playlist {get; set;} = "";
 	public bool Instrumental {get; set;} = false;
 	public bool Lyrics {get; set;} = false;
@@ -22,25 +22,29 @@ public class SongIdentifier
 	public DateTime LoreDate {get; set;} = new DateTime();
 
 	[SetsRequiredMembers]
-	public SongIdentifier(string title, List<string> artists,
-	string album, List<MyPath> paths, UInt64? id, string url, string type, double sizeMB,
-	List<double> sizesCompressed,string playlist, bool instrumental, bool lyrics,
-	bool syncedLyrics, MyPath? lyricsPath, bool lore, DateTime loreDate = new DateTime())
+	public SongIdentifier(string? title = null, List<string>? artists = null,
+	string? album = null, List<MyPath>? paths = null,
+	UInt64? id = null, string? url = null,
+	string? type = null, List<double>? sizesMB = null,
+	List<double>? sizesCompressed = null, string? playlist = null,
+	bool? instrumental = null, bool? lyrics = null,
+	bool? syncedLyrics = null, MyPath? lyricsPath = null, bool? lore = null,
+	DateTime loreDate = new DateTime())
 	{
-		Title = title;
-		Artists = artists;
-		Album = album;
-		Paths = paths;
-		PermenantID = id ?? Hasher.GetHashForSong(title, artists, album);
-		URL = url;
-		Type = type;
-		SizeMB = sizeMB;
-		SizesCompressed = sizesCompressed;
-		Playlist = playlist;
-		Instrumental = instrumental;
-		Lyrics = lyrics;
-		if (lyrics && lyricsPath != null) {
-			SyncedLyrics = syncedLyrics;
+		Title = title ?? "Unknown";
+		Artists = artists ?? ["Unknown"];
+		Album = album ?? "Unknown";
+		Paths = paths ?? new();
+		PermenantID = id ?? Hasher.GetHashForSong(Title, Artists, Album);
+		URL = url ?? "Unknown";
+		Type = type ?? "Unknown";
+		SizesMB = sizesMB ?? new();
+		SizesCompressed = sizesCompressed ?? new();
+		Playlist = playlist ?? "Unknown";
+		Instrumental = instrumental ?? false;
+		Lyrics = lyrics ?? false;
+		if (Lyrics && lyricsPath != null) {
+			SyncedLyrics = syncedLyrics ?? false;
 			// TODO: make this code properly support different extensions and actually providing lyric paths
 			if (SyncedLyrics) {
 				// From LukeH https://stackoverflow.com/a/2201648/22942130
@@ -52,8 +56,8 @@ public class SongIdentifier
 				LyricsPath = new($"{lyricsPath.GetExtensionLess()}.lrc");
 			}
 		}
-		Lore = lore;
-		if (lore) {
+		Lore = lore ?? false;
+		if (Lore) {
 			LoreDate = loreDate;
 		}
 	}
@@ -68,7 +72,7 @@ public class SongIdentifier
 		PermenantID = 0;
 		URL = "ERROR";
 		Type = "ERROR";
-		SizeMB = 0.0;
+		SizesMB = [0.0];
 		SizesCompressed = [0.0];
 		Playlist = "ERROR";
 		Instrumental = true;
@@ -82,6 +86,7 @@ public class SongIdentifier
 	[SetsRequiredMembers]
 	public SongIdentifier() { }
 
+	/*
 	[SetsRequiredMembers]
 	public SongIdentifier(List<string> scriptOutput, string step, Func<string, Task>? debug = null)
 	{
@@ -120,4 +125,5 @@ public class SongIdentifier
 			LoreDate = id.LoreDate;
 		}
 	}
+	*/
 }

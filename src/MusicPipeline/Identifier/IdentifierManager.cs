@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Reflection;
 using MusicPipeline.Metrics;
 using MusicPipeline.Alerts;
 namespace MusicPipeline.Songs;
@@ -55,18 +56,24 @@ public class IdentifierHelper
 
 	// This needs rethinking for some way to match it in different situations
 
-	private static readonly List<string> Expressions =
-	[
-		@"\[download\] Downloading item (\d+) of (\d+)", // Song number in playlist
-		@"\[youtube\] Extracting URL\: (http(?:s\:|\:)\/\/(?:music\.youtube|www\.youtube|youtube)\.co.*?\/watch(?:\/|\?v\=)[a-zA-Z0-9_\-]+)", // Find song url
-		@"\[MetadataParser\] Parsed artist from '.?'\: '(.)'", // Artist
-		//@"\[info\] .*?: Downloading (\d) format\(s\)\: (\d*)", // Could be needed idk
-		@"\[info\] Downloading video thumbnail (?:(\d*)|(ytmusic_s5000)) \.\.\.", // Shows that it was either a youtube or high res thumbnail
+	private static Dictionary<string, string> Expressions = new();
+	private static Dictionary<string, Match> Matches = new();
+	private static Dictionary<string, Object> Values = new();
+	
+	public static SongIdentifier GetIdentifierFromYTDLPOutput(List<string> output, string playlist, Func<string, Task>? debug = null)
+	{
+		Expressions = new();
+		Matches = new();
+		Values = new();
+		Expressions.Add("playSongNum", @"\[download\] Downloading item (\d+) of (?:\d+)"); // Song number in playlist
+		Expressions.Add("URL", @"\[youtube\] Extracting URL\: (http(?:s\:|\:)\/\/(?:music\.youtube|www\.youtube|youtube)\.co.*?\/watch(?:\/|\?v\=)[a-zA-Z0-9_\-]+)");
+		Expressions.Add("Artists", @"\[MetadataParser\] Parsed artist from '.?'\: '(.)'"); // We can get artist from here because we check that it's not too long for windows.
+		Expressions.Add("Title", @"\[debug\] ffmpeg command line: .*?-y -loglevel .*?-i '.*?' -map \d+ .*?-metadata title=(.*?)");
+		Expressions.Add("Album", @"\[debug\] ffmpeg command line: .*?-y -loglevel .*?-i '.*?' -map \d+ .*?-metadata title=.*? -metadata date=\d+ -metadata '.*?' -metadata '.*?' -metadata '.*?' -metadata '.*?' -metadata .*? -metadata album=(.*?) -");
+		//Expressions.Add(x, @"\[info\] .*?: Downloading (\d) format\(s\)\: (\d*)"); // Could be needed idk
+		Expressions.Add("bool", @"\[info\] Downloading video thumbnail (?:(\d*)|(ytmusic_s5000)) \.\.\."); // Shows that it was either a youtube or high res thumbnail
 		// TODO: Handle expressions
 		// All the more interesting metadata needs more thought put into extracting it.
-	];
-	public static SongIdentifier GetIdentifierFromYTDLPOutput(List<string> output, Func<string, Task>? debug = null)
-	{
 		debug = debug ?? new (async (temp) => await Task.CompletedTask);
 		// Ok so
 		// For each line we run another function which matches it with the possible regexes and then returns a matchCollection
@@ -74,20 +81,41 @@ public class IdentifierHelper
 		//debug("Why did I make this recursive");
 		debug("Iterating through output");
 		foreach (string line in output) {
-			continue;
+			FindMatchesInLine(line);
 		}
-
-		return new(["Null"], "");
+		HandleValuesFromMatches();
+		return new(
+			url: (string)Values["URL"],
+			artists: (List<string>)Values["Artists"],
+			album: (string)Values["Album"],
+			id: null,
+			playlist: playlist,
+			title: (string)Values["Title"]
+		);
 	}
 
-	private static MatchCollection? FindMatchesInLine(string line)
+	private static void FindMatchesInLine(string line)
 	{
-		foreach (string expression in Expressions) {
-			if (Regex.Matches(line, expression).Count > 0) {
-				// Do something
+		foreach ((var name, var expression) in Expressions) {
+			var match = Regex.Match(line, expression);
+			if (match.Groups.Count > 0) 
+				Matches[name] = (match);
+		}
+	}
+
+	private static void HandleValuesFromMatches()
+	{
+		foreach ((var name, var match) in Matches) {
+			var val = match.Groups[1].Value;
+			switch (name) {
+				case "Artists":
+					Values[name] = new List<string>(val.Split(','));
+					break;
+				default:
+						Values[name] = val;
+					break;
 			}
 		}
-		return null;
 	}
 }
 

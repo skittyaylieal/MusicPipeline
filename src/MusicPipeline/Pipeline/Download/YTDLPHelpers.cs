@@ -41,10 +41,10 @@ public class YTDLPHelpers
 	}
 
 	//we can use expression body for this method because it's a single line (if you want)
-	public static async Task<Dictionary<int, SongIdentifier>> GetSongsFromRunLogFile(MyPath path) 
-		=> (await GetAllSongsFromRunLogFile(path)).songs;
+	public static async Task<Dictionary<int, SongIdentifier>> GetSongsFromRunLogFile(MyPath path, string playlist) 
+		=> (await GetAllSongsFromRunLogFile(path, playlist)).songs;
 
-	public static async Task<(int total, Dictionary<int, SongIdentifier> songs)> GetAllSongsFromRunLogFile(MyPath path, Func<string, Task>? debug = null)
+	public static async Task<(int total, Dictionary<int, SongIdentifier> songs)> GetAllSongsFromRunLogFile(MyPath path, string playlist, Func<string, Task>? debug = null)
 	{
 		debug = debug ?? new (async (temp) => await Task.CompletedTask);
 		Dictionary<int, SongIdentifier> res = new();
@@ -175,14 +175,14 @@ public class YTDLPHelpers
 		//}
 		
 		await debug("Iterating allFileLinesNumbered");
-		//int debugI = 0;
-		foreach (var val in allFileLinesNumbered.Values) {
+		foreach ((var i, var val) in allFileLinesNumbered) {
 			// Doing it like this rather than foreach, garuntees it to be in line order
 			if (Regex.IsMatch(val, _songDeclarePattern)) {
 				//await debug("Matched");
 				// If the current line is a song decleration
 				inSong = true;
 				//await debug($"Line = {val}");
+				//await debug($"LineNo = {i}");
 				//I think here we probably only care about the first match.
 				//Console.WriteLine($"First capture value = {matches[0].Value}, Regex Capture count = {matches.Count}, first Matches() match = {matches[0].Value}, Matches() = {matches}");				
 				(int, int) numbersPair = GetFirstTwoNumbersInPattern(val, _songDeclarePattern);
@@ -205,11 +205,10 @@ public class YTDLPHelpers
 				songs[songNum].Add(val);
 				//await debug($"songs[songNum] = {songs[songNum].ToString()}");
 				//await debug($"Line = {val}");
-				//await debug($"LineNo = {debugI}");
+				//await debug($"LineNo = {i}");
 				//foreach (string x in songs[songNum])
 				//	await l.Out($"x = {x}", DefaultColours.Debug);
 			}
-			//debugI++;
 			//else {
 			//	await l.Out("Not in song nor matched", DefaultColours.Debug);
 			//	await l.Out($"val = {val}, i = {i}", DefaultColours.Debug);
@@ -226,8 +225,8 @@ public class YTDLPHelpers
 		// Now we need to make a songIdentifier from that
 		// I shall make another helper method!
 		await debug("Iterating through songs");
-		foreach (KeyValuePair<int, List<string>> song in songs) {
-			res.Add(song.Key, new SongIdentifier(song.Value, "YTDLP", debug));
+		foreach ((var num, var song) in songs) {
+			res.Add(num, IdentifierHelper.GetIdentifierFromYTDLPOutput(song, playlist));
 		}
 
 		return (total, res);
