@@ -1,14 +1,14 @@
 using System.Text.RegularExpressions;
-using System.Reflection;
+//using System.Reflection;
 using MusicPipeline.Metrics;
 using MusicPipeline.Alerts;
 namespace MusicPipeline.Songs;
 
 public class IdentifierFile 
 {
-	public required Metrics.Metric Metrics {get; set;}
+	public required Metric Metrics {get; set;}
 	public required SongIdentifier[] Tracks {get; set;}
-	public Alerts.Alert[]? Alerts {get; set;}
+	public Alert[]? Alerts {get; set;}
 }
 
 
@@ -57,10 +57,11 @@ public class IdentifierHelper
 	// This needs rethinking for some way to match it in different situations
 
 	private static Dictionary<string, string> Expressions = new();
+	private static string errorPattern = @"ERROR: \[youtube\] [a-zA-Z0-9_\-]+?: (.*)";
 	private static Dictionary<string, Match> Matches = new();
 	private static Dictionary<string, Object> Values = new();
 	
-	public static SongIdentifier GetIdentifierFromYTDLPOutput(List<string> output, string playlist, Func<string, Task>? debug = null)
+	public static SongIdentifier GetIdentifierFromYTDLPOutput(List<string> output, Func<string, Task>? debug = null)
 	{
 		Expressions = new();
 		Matches = new();
@@ -79,6 +80,9 @@ public class IdentifierHelper
 		// For each line we run another function which matches it with the possible regexes and then returns a matchCollection
 		// Then somehow handle those™
 		//debug("Why did I make this recursive");
+		if (CheckIfError(output)) {
+			return new(true);
+		}
 		debug("Iterating through output");
 		foreach (string line in output) {
 			FindMatchesInLine(line);
@@ -89,9 +93,18 @@ public class IdentifierHelper
 			artists: (List<string>)Values["Artists"],
 			album: (string)Values["Album"],
 			id: null,
-			playlist: playlist,
 			title: (string)Values["Title"]
 		);
+	}
+
+	private static bool CheckIfError(List<string> output)
+	{
+		foreach (var line in output) {
+			if (Regex.Match(line, errorPattern).Success) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void FindMatchesInLine(string line)

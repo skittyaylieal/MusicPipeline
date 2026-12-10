@@ -2,6 +2,8 @@ using System.Diagnostics.CodeAnalysis;
 using MusicPipeline.Tools.Hasher;
 namespace MusicPipeline.Songs;
 
+// TODO: toString
+
 public class SongIdentifier
 {
 	public required string Title {get; set;} = "";

@@ -489,20 +489,22 @@ class Downloader
 		// Get all the songs
 		await debug("Getting all songs");
 		Func<string, Task> otherDebug = async (message) => await l.Out(message, "YTDLPHelper", DefaultColours.Debug);
-		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath, playlistURL);
+		var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath);
 		await debug("Got data");
 		Dictionary<int, SongIdentifier> allSongs = data.songs;
+		int totalSongs = data.total; // Some things may want to check that the total is the same as the number of 
 		await debug("Going through songs");
 		foreach ((int id, var song) in allSongs) {
+			if (song.Title == "ERROR") {
+				await debug($"Found error. id = {id}, song = {song}");
+				allSongs.Remove(id);
+				continue;
+			}
 			// Handle metadata adjustments etc
 			song.Playlist = playlistURL;
 		}
-		int totalSongs = data.total; // Some things may want to check that the total is the same as the number of 
-		// Ignore errors
-			// Use a helper to get the list of every individual song
-			// Then go through each one thats labelled as an error
 
-		return [songIdentifier];
+		return new(allSongs.Values);
 	}
 
 	private async Task<KeyValuePair<bool, string>> GetErrorsInThread(int threadIndex)

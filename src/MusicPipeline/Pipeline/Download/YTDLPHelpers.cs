@@ -41,10 +41,10 @@ public class YTDLPHelpers
 	}
 
 	//we can use expression body for this method because it's a single line (if you want)
-	public static async Task<Dictionary<int, SongIdentifier>> GetSongsFromRunLogFile(MyPath path, string playlist) 
-		=> (await GetAllSongsFromRunLogFile(path, playlist)).songs;
+	public static async Task<Dictionary<int, SongIdentifier>> GetSongsFromRunLogFile(MyPath path) 
+		=> (await GetAllSongsFromRunLogFile(path)).songs;
 
-	public static async Task<(int total, Dictionary<int, SongIdentifier> songs)> GetAllSongsFromRunLogFile(MyPath path, string playlist, Func<string, Task>? debug = null)
+	public static async Task<(int total, Dictionary<int, SongIdentifier> songs)> GetAllSongsFromRunLogFile(MyPath path, Func<string, Task>? debug = null)
 	{
 		debug = debug ?? new (async (temp) => await Task.CompletedTask);
 		Dictionary<int, SongIdentifier> res = new();
@@ -226,7 +226,7 @@ public class YTDLPHelpers
 		// I shall make another helper method!
 		await debug("Iterating through songs");
 		foreach ((var num, var song) in songs) {
-			res.Add(num, IdentifierHelper.GetIdentifierFromYTDLPOutput(song, playlist));
+			res.Add(num, IdentifierHelper.GetIdentifierFromYTDLPOutput(song));
 		}
 
 		return (total, res);
