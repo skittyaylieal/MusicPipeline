@@ -1,4 +1,5 @@
 using MusicPipeline.Songs;
+using MusicPipeline.Errors;
 namespace MusicPipeline.Results;
 
 public class Result
@@ -10,7 +11,7 @@ public class Result
 	public string Step;
 	public bool Outcome;
 	public TimeSpan Elapsed;
-	public string? Error;
+	public List<ProgramError>? Errors;
 	public Dictionary<int, List<SongIdentifier>>? Songs; // The int is for multithreaded sections
 
 	public Result()
@@ -19,38 +20,85 @@ public class Result
 		Outcome = false;
 	}
 	
+	public Result(string step, bool outcome, TimeSpan elapsed, List<ProgramError> errors, Dictionary<int, List<SongIdentifier>>? songs)
+	{
+		Step = step;
+		Outcome = outcome;
+		Elapsed = elapsed;
+		Errors = errors;
+		Songs = songs;
+	}
+
+	public Result(string step, bool outcome, TimeSpan elapsed, List<ProgramError>? errors = null, List<SongIdentifier>? songs = null)
+	{
+		Step = step;
+		Outcome = outcome;
+		Elapsed = elapsed;
+		Errors = errors ?? new();
+		Songs = new(); 
+		Songs.Append(new KeyValuePair<int, List<SongIdentifier>>(0, songs ??  new())); // There's got to be a way to just init the dictionary with these values, but for some reason it's not working
+	}
+
+	public Result(string step, bool outcome, TimeSpan elapsed, ProgramError error, Dictionary<int, List<SongIdentifier>>? songs)
+	{
+		Step = step;
+		Outcome = outcome;
+		Elapsed = elapsed;
+		Errors = new List<ProgramError>([error]);
+		Songs = songs;
+	}
+
 	public Result(string step, bool outcome, TimeSpan elapsed, string error, Dictionary<int, List<SongIdentifier>>? songs)
 	{
 		Step = step;
 		Outcome = outcome;
 		Elapsed = elapsed;
-		Error = error;
+		Errors = new List<ProgramError>([new(step, error)]);
 		Songs = songs;
 	}
 
-	public Result(string step, bool outcome, TimeSpan elapsed, string error = "", List<SongIdentifier>? songs = null)
+	public Result(string step, bool outcome, TimeSpan elapsed, string? error = null, List<SongIdentifier>? songs = null)
 	{
 		Step = step;
 		Outcome = outcome;
 		Elapsed = elapsed;
-		Error = error;
-		Songs = new(); // There's got to be a way to just init the dictionary with these values, but for some reason it's not working
-		Songs.Append(new KeyValuePair<int, List<SongIdentifier>>(0, songs ??  new()));
+		Errors = new List<ProgramError> ([new ProgramError(step, error)]);
+		Songs = new(); 
+		Songs.Append(new KeyValuePair<int, List<SongIdentifier>>(0, songs ??  new())); // There's got to be a way to just init the dictionary with these values, but for some reason it's not working
+	}
+
+	public Result(string step, TimeSpan elapsed, string error, Dictionary<int, List<SongIdentifier>>? songs = null)
+	{
+		Step = step;
+		Outcome = false;
+		Elapsed = elapsed;
+		Errors = new List<ProgramError>([new(step, error)]);
+		Songs = songs;
+	}
+
+	public Result(string step, bool outcome, TimeSpan elapsed)
+	{
+		Step = step;
+		Outcome = outcome;
+		Elapsed = elapsed;
+		Errors = null;
+		Songs = null;
 	}
 
 	public Result(string step, TimeSpan elapsed)
 	{
 		Step = step;
 		Outcome = true;
-		Error = "";
+		Elapsed = elapsed;
+		Errors = null;
 		Songs = null;
 	}
 
-	public Result(string step, TimeSpan elapsed, string error)
+	public Result(string step, TimeSpan elapsed, List<ProgramError> errors)
 	{
 		Step = step;
 		Outcome = false;
-		Error = error;
+		Errors = errors;
 		Songs = null;
 	}
 }

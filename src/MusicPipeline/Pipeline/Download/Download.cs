@@ -108,7 +108,10 @@ class Downloader
 		foreach (KeyValuePair<int, Result> r in res)
 		{ // Go through each result from each thread
 			results.Add(r.Value); // Add the result to the main list
-			if (!(r.Value.Error == "YTDLPProcess is Null" || ((r.Value.Error) ?? "Null").Contains("Exception thrown"))){
+			bool hasErrors = r.Value.Errors?.Any(elem =>
+			    elem.ErrorData == "YTDLPProcess is Null" ||
+			    elem.ErrorData?.Contains("Exception thrown") == true) ?? false;
+			if (!hasErrors){
 				songs.Add(r.Key, await GetAffectedSongInfoInThread(r.Key)); // Get the songs for that thread
 			} else {
 				songs.Add(r.Key, [new(true)]);
@@ -333,13 +336,13 @@ class Downloader
 			elapsed = end - threadStart;
 			await log.Out($"elapsed = {elapsed}, end = {end}, start = {start}, threadStart = {threadStart}", DefaultColours.Debug);
 			await log.Out(ex.Message, DefaultColours.Error, true);
-			res[index] = new Result("DownloaderThread", elapsed, $"Win32Exception thrown: {ex.Message}");};
+			res[index] = new ("DownloaderThread", elapsed, $"Win32Exception thrown: {ex.Message}");};
 
 		Func<Task> finalFunc = async () => {if (cleanSweep) File.Delete(historyPath.p);};
 
 
 		await Helper.Execute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
-		KeyValuePair<bool, string> errors = await GetErrorsInThread(index);
+		KeyValuePair<bool, List<ProgramError>> errors = await GetErrorsInThread(index);
 		res[index] = new Result("DownloaderThread", errors.Key, elapsed, errors.Value);	
 		//V Doesn't work at all. Need to find out why
 		//await Helper.FullExecute(YTDLPPath, downloadArguments, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
