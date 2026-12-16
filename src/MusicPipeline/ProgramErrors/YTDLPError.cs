@@ -1,25 +1,56 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Text.RegularExpressions;
+
 namespace MusicPipeline.Errors;
 
 public class YTDLPError : ProgramError
 {
 	// IDK
 
+	private static Dictionary<string, string> Expressions = new();
+	private static Dictionary<string, Match> Matches = new();
+	private static Dictionary<string, Object> Values = new();
+
+	[SetsRequiredMembers]
 	public YTDLPError(List<string> logOutput)
 	{
+		GetErrorInfoFromOutput(logOutput);
 		ErrorRaw = logOutput;
-		ErrorType = GetErrorTypeFromOutput(logOutput);
-		ErrorData = GetErrorDataFromOutput(logOutput);
+		ErrorType = (string)Values["ErrorType"];
+		ErrorData = (string)Values["ErrorData"];
 	}
 
-	private string GetErrorTypeFromOutput(List<string> logOutput)
+	private string GetErrorInfoFromOutput(List<string> logOutput)
 	{
+		// Regex!
+		foreach (var line in logOutput) {
+			FindMatchesInLine(line);
+		}
+		// Now we have the Matches dictionary with the name of the match and the results of it
+		// We have to handle those into values
+
 		Console.WriteLine("TODO");
 		return "TODO";
 	}
 
-	private string GetErrorDataFromOutput(List<string> logOutput)
+	private static void FindMatchesInLine(string line)
 	{
-		Console.WriteLine("TODO");
-		return "TODO";
+		foreach ((var name, var expression) in Expressions) {
+			var match = Regex.Match(line, expression);
+			if (match.Groups.Count > 0) 
+				Matches[name] = (match);
+		}
+	}
+
+		private static void HandleValuesFromMatches()
+	{
+		foreach ((var name, var match) in Matches) {
+			var val = match.Groups[1].Value;
+			switch (name) {
+				default:
+						Values[name] = val;
+					break;
+			}
+		}
 	}
 }

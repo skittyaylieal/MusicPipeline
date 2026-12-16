@@ -39,9 +39,10 @@ class Downloader
 	private DateTime start = new DateTime();
 	private ConcurrentDictionary<int, Result> res = new();
 	private Dictionary<int, List<SongIdentifier>> songs = new(); // TODO: Finish up the SongInfo classes
-	#endregion private fields
+    private Dictionary<int, List<string>> errorSongsText = new();
+    #endregion private fields
 
-	public async Task<List<Result>> Download()
+    public async Task<List<Result>> Download()
 	{
 		activeProfile = await ProfileManager.LoadActiveProfileAsync();
 		// Set all the values from the profile.
@@ -496,6 +497,7 @@ class Downloader
 		await debug("Going through songs");
 		foreach ((int id, var song) in allSongs) {
 			if (song.Title == "ERROR") {
+				errorSongsText.Add(id, data.text[id]);
 				await debug($"Found error. id = {id}, song = {song}");
 				allSongs.Remove(id);
 				continue;
@@ -507,16 +509,18 @@ class Downloader
 		return new(allSongs.Values);
 	}
 
-	private async Task<KeyValuePair<bool, string>> GetErrorsInThread(int threadIndex)
+	private async Task<KeyValuePair<bool, List<ProgramError>>> GetErrorsInThread(int threadIndex)
 	{
 		l.UserName = "Downloader";
 		await l.Out("TODO: URGENT: MAKE GetErrorsInThread", DefaultColours.Error, true);
-		// Some kind of ProgramError class and YTDLPError extending it.
-		// Will need to take the data from var data = await YTDLPHelpers.GetAllSongsFromRunLogFile(errorFilePath);
-		// Get the errored songs
+		List<ProgramError> res = new(new List<YTDLPError> ());
+		// Some kind of ProgramError class and YTDLPError extending it perhaps?
+		// We have the error songs in errorSongs if the main songs thing has ran.
+		foreach (var error in errorSongsText) {
+			res.Append(new YTDLPError(error.Value));
+		}
 		// Make a constructor for YTDLPError that takes that and gets the info
 		// Then return those
-		List<ProgramError> res = new(new List<YTDLPError> ());
-		return new(true, "TODO");
+		return new(true, new(new List<YTDLPError>()));	
 	} 
 }

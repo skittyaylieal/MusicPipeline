@@ -44,7 +44,7 @@ public class YTDLPHelpers
 	public static async Task<Dictionary<int, SongIdentifier>> GetSongsFromRunLogFile(MyPath path) 
 		=> (await GetAllSongsFromRunLogFile(path)).songs;
 
-	public static async Task<(int total, Dictionary<int, SongIdentifier> songs)> GetAllSongsFromRunLogFile(MyPath path, Func<string, Task>? debug = null)
+	public static async Task<(int total, Dictionary<int, SongIdentifier> songs, Dictionary<int, List<string>> text)> GetAllSongsFromRunLogFile(MyPath path, Func<string, Task>? debug = null)
 	{
 		debug = debug ?? new (async (temp) => await Task.CompletedTask);
 		Dictionary<int, SongIdentifier> res = new();
@@ -229,7 +229,7 @@ public class YTDLPHelpers
 			res.Add(num, IdentifierHelper.GetIdentifierFromYTDLPOutput(song));
 		}
 
-		return (total, res);
+		return (total, res, songs);
 	}
 
 	public static (int, int) GetFirstTwoNumbersInPattern(string val, string songDeclarePattern)
