@@ -22,12 +22,18 @@ public class YTDLPError : ProgramError
 
 	private string GetErrorInfoFromOutput(List<string> logOutput)
 	{
+		Expressions.Add("ErrorData", @"ERROR: \[youtube\] [a-zA-Z0-9_\-]+: (.*?$)");
 		// Regex!
 		foreach (var line in logOutput) {
 			FindMatchesInLine(line);
 		}
 		// Now we have the Matches dictionary with the name of the match and the results of it
 		// We have to handle those into values
+		HandleValuesFromMatches();
+		// Do the case stuff for the different error types:
+		// Premium
+		// Geo
+		// Generic
 
 		Console.WriteLine("TODO");
 		return "TODO";
