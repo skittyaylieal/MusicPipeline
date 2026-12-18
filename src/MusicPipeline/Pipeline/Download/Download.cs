@@ -470,7 +470,7 @@ class Downloader
 	{
 		l.UserName = "Downloader";
 		Func<string, Task> debug = (message) => l.Out(message, DefaultColours.Debug);
-		await l.Out("TODO: URGENT: MAKE GetErrorsInThread", DefaultColours.Error, true);
+		//await l.Out("TODO: URGENT: MAKE GetErrorsInThread", DefaultColours.Error, true);
 		List<ProgramError> res = new(new List<YTDLPError> ());
 
 

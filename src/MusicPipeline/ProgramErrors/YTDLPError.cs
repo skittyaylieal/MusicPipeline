@@ -20,9 +20,9 @@ public class YTDLPError : ProgramError
 		ErrorData = (string)Values["ErrorData"];
 	}
 
-	private string GetErrorInfoFromOutput(List<string> logOutput)
+	private static string GetErrorInfoFromOutput(List<string> logOutput)
 	{
-		Expressions.Add("ErrorData", @"ERROR: \[youtube\] [a-zA-Z0-9_\-]+: (.*?$)");
+		Expressions["ErrorData"] = @"ERROR: \[youtube\] [a-zA-Z0-9_\-]+: (.*?$)";
 		// Regex!
 		foreach (var line in logOutput) {
 			FindMatchesInLine(line);
@@ -30,7 +30,7 @@ public class YTDLPError : ProgramError
 		// Now we have the Matches dictionary with the name of the match and the results of it
 		// We have to handle those into values
 		HandleValuesFromMatches();
-		Values.Add("ErrorType", HandleErrorTypes());
+		Values["ErrorType"] = HandleErrorTypes();
 		// Do the case stuff for the different error types:
 		// Premium
 		// Geo
