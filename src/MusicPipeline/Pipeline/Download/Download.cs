@@ -80,7 +80,7 @@ class Downloader
 		// ClearOutErrorFiles() does more than what LogEngine should be responsible for, so I would recommend against moving that code into LogEngine.
 		DateTime officialStartTime = DateTime.UtcNow;
 		await LogStartTime(l, iAmDebugging, officialStartTime);
-		await ClearOutErrorFiles(l);
+		//await ClearOutErrorFiles(l);
 		await WriteBanner(l);
 		await CreateBackupDirectory(l);
 		await SetCleanSweep(l, cleanSweep);
@@ -341,7 +341,7 @@ class Downloader
 		Func<Task> finalFunc = async () => {if (cleanSweep) File.Delete(historyPath.p);};
 
 
-		await Helper.Execute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
+		//await Helper.Execute(shellShortcut, YTDLPArgs, nullFunc, outputFunc, cleanExitFunc, exceptionFunc, finalFunc);
 		KeyValuePair<bool, List<ProgramError>> errors = await GetErrorsInThread(index);
 		res[index] = new Result("DownloaderThread", errors.Key, elapsed, errors.Value);	
 		//V Doesn't work at all. Need to find out why
@@ -465,9 +465,10 @@ class Downloader
 
 	public async Task<List<SongIdentifier>> GetAffectedSongInfoInThread(int index)
 	{
-		Func<string, Task> debug = (message) => l.Out(message, DefaultColours.Debug);
 		l.UserName = "Downloader";
-		await l.Out("TODO: URGENT: MAKE GetAffectedSongInfo", DefaultColours.Error, true);
+		Func<string, Task> debug = (message) => l.Out(message, DefaultColours.Debug);
+		//Func<string, Task> debug = (message) => Task.CompletedTask;
+		//await l.Out("TODO: URGENT: MAKE GetAffectedSongInfo", DefaultColours.Error, true);
 		//return new List<SongIdentifier>(new SongIdentifier("Never Gonna Give You Up", "Rick Astley", "Whenever You Need Somebody", new List<FileInfo>([new FileInfo($@"{backupDir}\Rick Astley\Whenever You Need Somebody\Never Gonna Give You Up.m4a")]), null, "m4a", 8.63, new List<double>([6.32, 5.19]), false, true, true, new FileInfo($@"{backupDir}\Rick Astley\Whenever You Need Somebody\Never Gonna Give You Up.lrc"), false));
 
 		//moved the code for creating this default case of SongIdentifier into a constructor
@@ -478,12 +479,12 @@ class Downloader
 		MyPath errorFilePath = new($"[$ConfigDir]/run_errors_playlist{index+1}.txt");
 		// Parse URL
 		string playlistURL = await YTDLPHelpers.GetUrlFromRunLogFile(errorFilePath);		
-		if (playlistURL != "")
+		//if (playlistURL != "")
 			//I don't know what you're going to use the url for, but wrote this if to help protected it.
 			// URL is for double checking the playlist didn't get fucked up
 			// I was running into issues with my config file not working properly and trying to read random other values so I'll add at some point some failsafe stuff to the geturl method
 			// So that if someone runs it with a broken config file they can help fix it
-			await l.Out(playlistURL, DefaultColours.Debug);
+			//await l.Out(playlistURL, DefaultColours.Debug);
 		
 		// Playlist url now working!
 
@@ -502,6 +503,9 @@ class Downloader
 			if (song.Title == "ERROR") {
 				errorSongsText.Add(id, data.text[id]);
 				await debug($"Found error. id = {id}, song = {song}");
+				foreach (var line in errorSongsText[id]) {
+					await debug($"line = {line}");
+				}
 				allSongs.Remove(id);
 				continue;
 			}
@@ -515,15 +519,19 @@ class Downloader
 	private async Task<KeyValuePair<bool, List<ProgramError>>> GetErrorsInThread(int threadIndex)
 	{
 		l.UserName = "Downloader";
+		Func<string, Task> debug = (message) => l.Out(message, DefaultColours.Debug);
 		await l.Out("TODO: URGENT: MAKE GetErrorsInThread", DefaultColours.Error, true);
 		List<ProgramError> res = new(new List<YTDLPError> ());
 		// Some kind of ProgramError class and YTDLPError extending it perhaps?
 		// We have the error songs in errorSongs if the main songs thing has ran.
-		foreach (var error in errorSongsText) {
-			res.Append(new YTDLPError(error.Value));
+		await debug("Going through errorSongsText");
+		foreach ((var id, var error) in errorSongsText) {
+			await debug($"Another error: {id}, {error}");
+			res.Append(new YTDLPError(error));
 		}
+		await debug("Going through res");
 		foreach (var err in res) {
-			await l.Out($"{err}");
+			await debug($"{err}");
 		}
 		// Make a constructor for YTDLPError that takes that and gets the info
 		// Then return those

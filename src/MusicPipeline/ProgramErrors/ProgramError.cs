@@ -17,4 +17,9 @@ public class ProgramError
 		ErrorData = errorData;
 	}
 
+	public override string ToString()
+	{
+		return $"ErrorType: {ErrorType}, ErrorData: {ErrorData}";
+	}
+
 }

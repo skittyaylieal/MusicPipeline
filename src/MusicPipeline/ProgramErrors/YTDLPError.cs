@@ -7,7 +7,6 @@ public class YTDLPError : ProgramError
 {
 	// IDK
 
-	// TODO: ToString()
 	private static Dictionary<string, string> Expressions = new();
 	private static Dictionary<string, Match> Matches = new();
 	private static Dictionary<string, Object> Values = new();
@@ -78,4 +77,5 @@ public class YTDLPError : ProgramError
 			}
 		}
 	}
+
 }
