@@ -7,6 +7,7 @@ public class YTDLPError : ProgramError
 {
 	// IDK
 
+	// TODO: ToString()
 	private static Dictionary<string, string> Expressions = new();
 	private static Dictionary<string, Match> Matches = new();
 	private static Dictionary<string, Object> Values = new();
@@ -30,6 +31,7 @@ public class YTDLPError : ProgramError
 		// Now we have the Matches dictionary with the name of the match and the results of it
 		// We have to handle those into values
 		HandleValuesFromMatches();
+		Values.Add("ErrorType", HandleErrorTypes());
 		// Do the case stuff for the different error types:
 		// Premium
 		// Geo
@@ -37,6 +39,23 @@ public class YTDLPError : ProgramError
 
 		Console.WriteLine("TODO");
 		return "TODO";
+	}
+
+	private static string HandleErrorTypes()
+	{
+		foreach ((var name, var val) in Values) {
+			if (name == "ErrorData") {
+				switch (val) {
+					case "This video is only available to Music Premium members":
+					return "Premium";
+					case "The uploader has not made this video available in your country":
+					return "Geo";
+					case "Video unavailable. This video is not available":
+					return "Generic";
+				}
+			}
+		}
+		return "Generic";
 	}
 
 	private static void FindMatchesInLine(string line)

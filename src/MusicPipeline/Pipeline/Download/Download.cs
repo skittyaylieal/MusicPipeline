@@ -522,6 +522,9 @@ class Downloader
 		foreach (var error in errorSongsText) {
 			res.Append(new YTDLPError(error.Value));
 		}
+		foreach (var err in res) {
+			await l.Out($"{err}");
+		}
 		// Make a constructor for YTDLPError that takes that and gets the info
 		// Then return those
 		return new(true, new(new List<YTDLPError>()));	
