@@ -116,7 +116,6 @@ class Downloader
 			} else {
 				songs.Add(r.Key, [new(true)]);
 			}
-			// TODO: MAKE THIS await CheckWarningsInThread(r.Key);
 		}
 		Profile currentActiveProfile = await ProfileManager.LoadActiveProfileAsync(); // A copy of the profile for changing 
 		File.Delete(currentActiveProfile.YTDLPConfigFile.p); // Delete the temporary config file made with the new variables

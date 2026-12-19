@@ -20,7 +20,7 @@ public class YTDLPError : ProgramError
 		ErrorData = (string)Values["ErrorData"];
 	}
 
-	private static string GetErrorInfoFromOutput(List<string> logOutput)
+	private static void GetErrorInfoFromOutput(List<string> logOutput)
 	{
 		Expressions["ErrorData"] = @"ERROR: \[youtube\] [a-zA-Z0-9_\-]+: (.*?$)";
 		// Regex!
@@ -35,9 +35,6 @@ public class YTDLPError : ProgramError
 		// Premium
 		// Geo
 		// Generic
-
-		Console.WriteLine("TODO");
-		return "TODO";
 	}
 
 	private static string HandleErrorTypes()

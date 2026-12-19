@@ -73,7 +73,7 @@ public static class DefaultProfiles
 		TimingFile = new("[$ConfigDir]/timing_history.json"),
 		CookieFile = new("[$ConfigDir]/cookies.txt"),
 		HistoryFile = new("[$ConfigDir]/downloaded_history.txt"),
-		ProfileFile = new("TODO"),
+		ProfileFile = new("If you're seeing this something's broken"),
 		YTDLPExe = new("[$UpperRootDir]/yt-dlp.exe"),
 		PluginDir = new("[$RootDir]/Plugins"),
 		FFmpegExe = new("[$UpperRootDir]/ffmpeg.exe"),
