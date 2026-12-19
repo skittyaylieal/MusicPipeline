@@ -57,12 +57,12 @@ class Cookies(/*Profile activeProfile, LogEngine logEngine*/)
 		}
 
 		await l.Out("Updating YTDLP");
-		res.Append(await Helper.RunSilentAsync(YTDLPPath, "--update-to nightly", "YTDLP Update", "YTDLPProcess"));
+		res.Add(await Helper.RunSilentAsync(YTDLPPath, "--update-to nightly", "YTDLP Update", "YTDLPProcess"));
 
 		// pip install --upgrade certifi
 		// Getting new root certificates for the python enviroment, just in case.
 		await l.Out("Updating Certificates");
-		res.Append(await Helper.RunSilentAsync(activeProfile.ShellShortcut ?? new(), $"{activeProfile.ShellCommandFlag}c \"python -m pip install --upgrade certifi --break-system-package\"", "Certificate Update", "PythonProcess"));
+		res.Add(await Helper.RunSilentAsync(activeProfile.ShellShortcut ?? new(), $"{activeProfile.ShellCommandFlag}c \"python -m pip install --upgrade certifi --break-system-package\"", "Certificate Update", "PythonProcess"));
 
 		await l.Out("Cookie and YTDLP files located successfully!", DefaultColours.Success, true);
 		await l.Out("Testing cookies on YouTube.");
@@ -70,18 +70,18 @@ class Cookies(/*Profile activeProfile, LogEngine logEngine*/)
 		Func<Task> nullFunc = async () => {
 			DateTime endError = DateTime.UtcNow;
 			TimeSpan elapsedError = endError - start;
-			res.Append(new Result("Cookie Verification", false, elapsedError, "YTDLPProcess is Null"));};
+			res.Add(new Result("Cookie Verification", false, elapsedError, "YTDLPProcess is Null"));};
 
 		Func<Task> cleanExitFunc = async () => {
 			DateTime end = DateTime.UtcNow;
 			TimeSpan elapsed = end - start;
-			res.Append(new Result("Cookie Verification", true, elapsed));};
+			res.Add(new Result("Cookie Verification", true, elapsed));};
 
 		Func<Exception, Task> exceptionFunc = async (ex) => {
 			DateTime end = DateTime.UtcNow;
 			TimeSpan elapsed = end - start;
 			await l.Out($"Error: {ex.Message}", DefaultColours.Error, true);
-			res.Append(new Result("Cookie Verification", false, elapsed, ex.Message));};
+			res.Add(new Result("Cookie Verification", false, elapsed, ex.Message));};
 
 		await Helper.Execute(YTDLPPath, $"--cookies \"{cookieFile}\" --simulate --quiet {testURL}", nullFunc, async (line) => await l.Out(line), cleanExitFunc, exceptionFunc);
 		// try

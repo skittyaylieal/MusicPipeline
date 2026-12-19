@@ -127,7 +127,7 @@ $TrackObjects | ForEach-Object -Parallel {
             $ColorCode = switch (($Idx - 1) % 12) {
                 0  { "38;5;51" }   # Cyan
                 1  { "38;5;201" }  # Magenta
-                2  { "33" }        # Yellow
+                2  { "38;5;33" }   # Yellow
                 3  { "38;5;135" }  # Purple
                 4  { "38;5;208" }  # Orange
                 5  { "38;5;217" }  # Peach

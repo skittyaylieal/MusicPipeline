@@ -64,9 +64,14 @@ public class Orchestrator
 		var d = new Downloader();
 		List<Result> Step2Results = await d.Download();
 		await Handler.HandleResults(Step2Results);
+		// Lyrics time!!!
 	}
 
 	// Needs to do everything that WebsiteEngine.ps1 does
+
+	// We need some kind of global track store. Not sure how that's gonna be done
+	
+
 
 	// FUNCTIONS:
 	//
