@@ -184,7 +184,7 @@ class Downloader
 		}
 	}
 
-	public enum ColoUUUrCode
+	/*public enum ColoUUUrCode
 	{
 		Peach = 217,
 		Magenta = 201,
@@ -193,7 +193,7 @@ class Downloader
 		Forest = 22,
 		Cyan = 51
 		// TODO: add more cases by looking through https://color-palette.hexdocs.pm/ansi_color_codes.html once necessary.
-	}
+	}*/
 
 	private async Task DownloadThread(int index)
 	{
@@ -202,8 +202,9 @@ class Downloader
 		log.UserName = $"DownloaderThread-{index+1}";
 		DateTime threadStart = DateTime.UtcNow;
 		await log.Out($"Index = {index} Playlist = {playlists[index]}, customArgs = {customArguments}", DefaultColours.Debug);
-		int? colourCode = null;
+		int? colourCode = DefaultColours.Threads.ContainsKey(index) ? DefaultColours.Threads[index] : null;
 
+		/*
 		switch (index) {
 			case 0:
 				colourCode = (int)ColoUUUrCode.Peach;
@@ -223,7 +224,7 @@ class Downloader
 			case 5:
 				colourCode = (int)ColoUUUrCode.Cyan;
 				break;
-		}
+		}*/
 
 		MyPath errorLogPath = new($"[$ConfigDir]/playlist${index}_run_errors.txt");
 

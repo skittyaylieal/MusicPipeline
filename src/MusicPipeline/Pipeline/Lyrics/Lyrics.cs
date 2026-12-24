@@ -60,47 +60,7 @@ public class Lyric
 		l.UserName = "LyricThread";
 		int? threadColour = null;
 		// TODO make this some kind of enum shared as a threadcolouring thing
-		switch (index) {
-			case 0:
-				threadColour = 51;    // Cyan
-				break;
-			case 1:
-				threadColour = 201;   // Magenta
-				break;
-			case 2:
-				threadColour = 33;   // Yellow
-				break;
-			case 3:
-				threadColour = 135;  // Purple
-				break;
-			case 4:
-				threadColour = 208;   // Orange
-				break;
-			case 5:
-				threadColour = 217;   // Peach
-				break;
-			case 6:
-				threadColour = 75;   // Sky Blue
-				break;
-			case 7:
-				threadColour = 118;   // Bright Lime
-				break;
-			case 8:
-				threadColour = 213;   // Orchid Pink
-				break;
-			case 9:
-				threadColour = 37;    // Teal
-				break;
-			case 10:
-				 threadColour = 203;  // Coral Red
-				break;
-			case 11:
-				threadColour = 141;  // Lavender
-				break;
-			default:
-				threadColour = null;
-				break;
-		}
+		threadColour = DefaultColours.Threads.ContainsKey(index) ? DefaultColours.Threads[index] : threadColour;
 		Func<string, Task> log = async (string msg) => await l.Out(msg, threadColour);
 		//Func<string, bool, Task> log = async (string msg, bool colourFull) => await l.Out(msg, threadColour, colourFull);
 
